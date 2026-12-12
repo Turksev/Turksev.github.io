@@ -14,6 +14,7 @@ const server = http.createServer((req,res)=>{
   let file=path.resolve(root,'.'+pathname);
   if (!file.startsWith(root+path.sep) && file!==root) {res.writeHead(403).end();return;}
   if (file===root || (fs.existsSync(file) && fs.statSync(file).isDirectory())) file=path.join(file,'index.html');
+  if(process.env.YDS_SOURCE==='1') file=file.replace(/([\\\/])releases[\\\/][0-9a-f]{12}[\\\/]/,'$1');
   let status=200;
   if (!fs.existsSync(file)) {file=path.join(root,'404.html');status=404;}
   res.writeHead(status,{'Content-Type':(mime[path.extname(file)]||'application/octet-stream')+'; charset=utf-8','Cache-Control':'no-store'});
@@ -29,6 +30,32 @@ async function main() {
   context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
   const page=await context.newPage();
   try {
+    if(process.argv.includes('--plan')) {
+      await require('./plan-browser')(browser,base);
+      // This origin registers the real service worker. No shared browser profile or account.
+      const offline=await browser.newContext({serviceWorkers:'allow'});
+      const local=base.replace('127.0.0.1','localhost');
+      try {
+        const tab=await offline.newPage();
+        tab.setDefaultTimeout(15000);
+        await tab.goto(local+'/');
+        await tab.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+        await offline.setOffline(true);
+        for (const [route,selector] of [
+          ['index.html','#gunBasla[href]'],
+          ['okuma.html?plan=1','#okGovde [data-bicim]'],
+          ['quiz.html?adet=1&basla=1&plan=1','#qSecenekler button'],
+          ['deneme.html','#basla']
+        ]) {
+          const response=await tab.goto(local+'/'+route);
+          assert.equal(response.status(),200,route);
+          assert.ok(response.fromServiceWorker(),route);
+          await tab.locator(selector).first().waitFor({state:'visible'});
+        }
+        console.log('Offline QA passed: installed worker, plan, reading, quiz and exam pages.');
+      } finally {await offline.close()}
+      return;
+    }
     const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='404.html');
     for (const route of pages) {
       await page.goto(base+'/'+route);
@@ -40,14 +67,14 @@ async function main() {
     for (const theme of ['light','dark']) for (const width of [375,1280]) {
       await page.emulateMedia({colorScheme:theme});
       await page.setViewportSize({width,height:812});
-      for (const route of ['index.html','ana-sayfa.html','oyunlar.html','kelimeler.html','favoriler.html','obekler.html','aileler.html','cumleler.html','baglaclar.html','gramer.html','konular.html','deneme.html','ayarlar.html','istatistik.html','konu/T01.html','konu/E68.html']) {
+      for (const route of ['index.html','ana-sayfa.html','okuma.html','quiz.html','oyunlar.html','kelimeler.html','favoriler.html','obekler.html','aileler.html','cumleler.html','baglaclar.html','gramer.html','konular.html','deneme.html','ayarlar.html','istatistik.html','konu/T01.html','konu/E68.html']) {
         await page.goto(base+'/'+route);
         // Giriş animasyonu (opacity) bitmeden ölçülen metin düşük kontrastlı görünür; sonsuz döngüler dekoratiftir.
         await page.waitForFunction(()=>document.getAnimations().every(a=>{const t=a.effect.getTiming();return a.playState!=='running'||t.iterations===Infinity||t.duration>=5000;}));
         await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
         const result=await page.evaluate(async()=>{
           const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});
-          return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));
+          return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>[n.target,n.failureSummary])}));
         });
         if (result.length) visualFailures.push({theme,width,route,accessibility:result});
         const layout=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,
@@ -151,7 +178,7 @@ async function main() {
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       const dolu=await page.evaluate(async()=>{
         const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});
-        return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}));
+        return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>[n.target,n.failureSummary])}));
       });
       assert.equal(dolu.length,0,'istatistik.html ('+theme+', veri dolu): '+JSON.stringify(dolu));
       const tasma=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
@@ -222,18 +249,17 @@ async function main() {
     await sayacBekle();
     assert.equal(await acilis.locator('a.brand').getAttribute('href'),'index.html','Brand opens the landing page');
     assert.deepEqual(await acilis.locator('.site-nav > a').evaluateAll(as=>[as[0],as.at(-1)].map(a=>[a.textContent.trim(),a.getAttribute('href')])),
-      [['Ana sayfa','ana-sayfa.html'],['Oyunlar','oyunlar.html']],'Home is the first tab and Games is the last');
-    assert.equal(await acilis.locator('.site-nav a[href="durum.html"]').count(),0,'Durumum is reached from statistics');
-    assert.equal(await acilis.locator('.site-nav a[aria-current="page"]').count(),0,'No tab is current on the landing page');
-    // Konu sayfalarında menü düğmesi yoktur (main.js yüklenmez): altı bağlantı, menü düğmesi kırılımının
-    // (1059 px) altında da başlıkla aynı satırda kalmalı.
+      [['Bugün','index.html'],['Ara','ara.html']],'Logo and first tab open the same dashboard');
+    assert.equal(await acilis.locator('.site-nav a[href="durum.html"]').count(),1,'Durumum is reachable from Gelişim');
+    assert.equal(await acilis.locator('.site-nav a[aria-current="page"]').count(),1,'The dashboard tab is current');
+    // Paylaşılan ders başlığı da tek satırda kalır.
     const konuBasligi=await context.newPage();
     await konuBasligi.setViewportSize({width:1024,height:768});
     await konuBasligi.goto(base+'/konu/T01.html');
     const konuBaslikBoyu=(await konuBasligi.locator('.site-header').boundingBox()).height;
     assert.ok(konuBaslikBoyu<80,'Topic page header stays on one row at 1024 px: '+konuBaslikBoyu);
     await konuBasligi.close();
-    // Kök sayfalarda (on sekme) menü düğmesi 1059 px'e kadar görünür, 1060 px'te açık menü döner (README "Üst menü").
+    // Dar ekranlarda menü düğmesi görünür.
     // Yalnız ortam sorgusuna bakar; yazı tipinden bağımsızdır. Sözlük panelli kırılım sozluk-browser-qa.js'te.
     const menuKirilimi=await context.newPage();
     await menuKirilimi.setViewportSize({width:1059,height:768});
@@ -292,11 +318,11 @@ async function main() {
     assert.deepEqual(await acilis.locator('.katman.acik').evaluateAll(els=>els.map(e=>e.dataset.k)),['3'],'?katman=3 selects exactly that layer');
     assert.deepEqual(await acilis.evaluate(()=>window.YDS.Depo.oku('yds-katmanlar')),[3],'Selection is stored like a layer button press');
     assert.equal(await acilis.evaluate(()=>location.search),'','One-shot ?katman= is removed from the URL so a reload keeps later choices');
-    // Ana sayfa sekmesi eski içeriği açar ve orada vurgulanır; dağılım tablosu dolu.
+    // Sınav karnesi gelişim grubunda vurgulanır; dağılım tablosu dolu.
     await acilis.goto(base+'/ana-sayfa.html');
     await acilis.waitForFunction(()=>document.querySelectorAll('#ydsDagilim tbody tr').length===13);
-    assert.equal(await acilis.locator('.site-nav a[aria-current="page"]').innerText(),'Ana sayfa');
-    assert.equal(await acilis.locator('h1').innerText(),'YDS\'ye çalışmanın düzenli yolu');
+    assert.equal(await acilis.locator('.site-nav a[aria-current="page"]').textContent(),'Sınav karnesi');
+    assert.equal(await acilis.locator('h1').innerText(),'Sınav karnesi');
     assert.equal(await acilis.locator('#panel').isVisible(),true,'Progress panel shows for the fixture profile');
     await acilis.close();
     // ---------- Bulut eşitleme: girişli düğme eşitler, uzun aradan dönen sayfa kaçanı kendisi getirir ----------
@@ -392,7 +418,7 @@ async function main() {
     const response=await notFound.goto(base+'/missing/nested/route');
     assert.equal(response.status(),404);
     assert.equal(await notFound.getByRole('link',{name:'Başa dön',exact:true}).getAttribute('href'),'/index.html');
-    assert.equal(await notFound.getByRole('link',{name:'Ana sayfa',exact:true}).getAttribute('href'),'/ana-sayfa.html');
+    assert.equal(await notFound.getByRole('link',{name:'Okuma merkezi',exact:true}).getAttribute('href'),'/okuma.html');
     assert.ok(await notFound.locator('main').evaluate(el=>getComputedStyle(el).maxWidth==='640px'));
     assert.ok(await notFound.locator('body').evaluate(el=>getComputedStyle(el).fontFamily.includes('system-ui')),'Nested 404 stylesheet loaded');
     assert.deepEqual(errors,[],'browser runtime errors');

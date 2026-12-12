@@ -1,0 +1,86 @@
+/* Keep the primary action visible before the layer selector on small screens. */
+.kelime-sayfasi { padding-top: clamp(18px, 3vw, 34px); }
+.kelime-sayfasi .favori-baslik h1 { margin: 0; }
+.kelime-sayfasi #deste, .kelime-sayfasi .katman-karti { margin: 18px 0; }
+.kelime-sayfasi #deste {
+  background: linear-gradient(120deg, var(--surface), color-mix(in srgb, var(--surface) 56%, var(--accent-soft)));
+}
+.kelime-sayfasi .deste-baslik, .kelime-sayfasi .plan-ozet, .kelime-sayfasi .plan-donus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.kelime-sayfasi .deste-baslik .toolbar { margin: 0; }
+.kelime-sayfasi .deste-baslik h2, .kelime-sayfasi .katman-karti h2 {
+  font-size: 1.22rem;
+  margin: 0;
+}
+.kelime-sayfasi .uyarlama-secimi {
+  display: flex;
+  gap: 2px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+.uyarlama-secimi label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 650;
+}
+.uyarlama-secimi input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.uyarlama-secimi .small { flex: 1 1 24rem; }
+.kelime-sayfasi .deste-ayar { margin-top: 6px; }
+.kelime-sayfasi .deste-ayar p { margin: 12px 0 0; }
+.kelime-sayfasi #kartAlan { max-width: 830px; margin-inline: auto; scroll-margin-top: 14px; }
+.kelime-sayfasi .plan-ozet { gap: 6px 12px; }
+.kelime-sayfasi .plan-ozet progress {
+  flex: 1 0 100%;
+  height: 10px;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.kelime-sayfasi .flash { grid-template-columns: minmax(0, 1fr); }
+.kelime-sayfasi .flash > div { width: 100%; overflow-wrap: anywhere; }
+.kelime-sayfasi #kartTakvim { margin-top: 6px; font-weight: 600; color: var(--ok); }
+.kelime-sayfasi .flash[aria-expanded="true"] { border-color: var(--accent); }
+.kelime-sayfasi #kartArka { max-width: 62ch; margin-inline: auto; }
+.kelime-sayfasi #kartSayac { font-variant-numeric: tabular-nums; }
+.kelime-sayfasi #bildim, .kelime-sayfasi #bilmedim { min-width: 116px; }
+@media (prefers-reduced-motion: no-preference) {
+  .kelime-sayfasi #kartArka:not([hidden]) { animation: kelime-ac .2s ease-out; }
+  .kelime-sayfasi .flash { transition: border-color .18s ease; }
+}
+@keyframes kelime-ac {
+  from { opacity: .35; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .kelime-sayfasi .favori-baslik { gap: 6px 12px; }
+  .kelime-sayfasi #deste, .kelime-sayfasi .katman-karti { padding: 16px; }
+  .kelime-sayfasi .deste-baslik .toolbar { width: 100%; }
+  .kelime-sayfasi .deste-baslik .btn { flex: 1 1 auto; }
+  .kelime-sayfasi .deste-baslik #desteBasla { flex-basis: 100%; }
+  .kelime-sayfasi .kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .kelime-sayfasi .kutu { min-width: 0; padding: 6px 1px; overflow-wrap: anywhere; }
+  .kelime-sayfasi .kutu i { white-space: normal; }
+  .kelime-sayfasi .favori-kart-kutu .flash { padding: 54px 14px 20px; }
+  .kelime-sayfasi .flash-nav, .kelime-sayfasi .flash-actions { gap: 8px; }
+  .kelime-sayfasi .flash-actions .btn { flex: 1 1 124px; white-space: normal; line-height: 1.3; }
+  .kelime-sayfasi #bildim, .kelime-sayfasi #bilmedim { flex: 1 1 100px; min-width: 0; }
+  .kelime-sayfasi #zatenBiliyorum { flex: 1 1 100%; }
+}

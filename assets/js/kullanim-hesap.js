@@ -3,7 +3,7 @@
   'use strict';
   var Y = window.YDS = window.YDS || {}, DAY = 86400000;
   var pages = [
-    ['index','Açılış sayfası'],['ana-sayfa','Ana sayfa'],['oyunlar','Oyunlar'],['kelimeler','Kelimeler'],['obekler','Öbekler'],['cumleler','Cümleler'],
+    ['index','Bugün'],['ana-sayfa','Sınav karnesi'],['okuma','Okuma Merkezi'],['oyunlar','Oyunlar'],['kelimeler','Kelimeler'],['obekler','Öbekler'],['cumleler','Cümleler'],
     ['favoriler','Favorilerim'],['aileler','Kelime aileleri'],['quiz','Quiz'],['deneme','Deneme'],['gramer','Gramer'],
     ['baglaclar','Bağlaçlar'],['konular','Konu haritası'],['konu','Konu üniteleri'],
     ['ara','Arama'],['durum','Çalışma durumu'],['istatistik','İstatistik'],['ayarlar','Ayarlar'],

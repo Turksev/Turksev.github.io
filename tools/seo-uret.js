@@ -139,6 +139,8 @@ function pageFor(topic, index, topics) {
 <meta property="og:image" content="${ORIGIN}/assets/img/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/tasarim.css">
+<script src="../assets/js/main.js"></script>
 <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body>
@@ -146,21 +148,15 @@ function pageFor(topic, index, topics) {
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="../index.html"><span class="dot">YDS</span> Hazırlık</a>
-    <nav class="site-nav" aria-label="Ana menü">
-      <a href="../ana-sayfa.html">Ana sayfa</a>
-      <a href="../kelimeler.html">Kelimeler</a>
-      <a href="../konular.html">Konular</a>
-      <a href="../quiz.html">Alıştırma</a>
-      <a href="../deneme.html">Deneme</a>
-      <a href="../oyunlar.html">Oyunlar</a>
-    </nav>
+    ${require('./gezinme')('../')}
+    <button class="theme-toggle" type="button" title="Temayı değiştir">☾</button>
   </div>
 </header>
 
 <main class="section" id="anaIcerik" tabindex="-1">
   <article class="wrap prose-wrap" style="max-width:860px">
     <nav aria-label="İçerik yolu" class="small muted">
-      <a href="../index.html">YDS Hazırlık</a> › <a href="../ana-sayfa.html">Ana sayfa</a> › <a href="../konular.html">Konu Haritası</a> › ${html(topic.k)}
+      <a href="../index.html">YDS Hazırlık</a> › <a href="../konular.html">Konu Haritası</a> › ${html(topic.k)}
     </nav>
     <p class="small muted" style="margin-top:24px">${html(topic.eksen)} · ${html(topic.kat)}</p>
     <h1>${html(topic.k)} · ${html(topic.ad)}</h1>
@@ -250,6 +246,7 @@ function updateTopicIndex(topics) {
 const STATIC_URLS = [
   ["/", "1.0"],
   ["/ana-sayfa.html", "0.9"],
+  ["/okuma.html", "0.9"],
   ["/oyunlar.html", "0.9"],
   ["/konular.html", "0.9"],
   ["/kelimeler.html", "0.9"],

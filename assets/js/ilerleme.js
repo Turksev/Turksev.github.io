@@ -643,12 +643,20 @@
   }
 
   /* Doğru bilindi: bir üst kutuya çık, tekrarı ilerlet. */
-  function dogru(en, tur, source) {
+  function dogru(en, tur, source, aralikHesapla) {
     leitneriTazele();
     var ilk = yeniMi(en, tur);
     var onceki = kutu(en, tur);
     var k = Math.min(EN_UST_KUTU, onceki + 1);
     var aralik = k >= EN_UST_KUTU ? 0 : ARALIK[k];
+    // İsteğe bağlı öneri aynı işlemde kaydedilir. Diğer çalışma türleri,
+    // ilk cevap ve mezuniyet her zaman standart aralığı kullanır.
+    if (tur === 'kelime' && k > 1 && k < EN_UST_KUTU && typeof aralikHesapla === 'function') {
+      try {
+        var uyarlanmis = aralikHesapla(en, aralik, kayit(en, tur), bugun());
+        if (Number.isSafeInteger(uyarlanmis) && uyarlanmis >= 1 && uyarlanmis <= aralik * 2) aralik = uyarlanmis;
+      } catch (e) { /* Geçmiş yoksa kart yine kaydedilmeli. */ }
+    }
     if (!sonucKaydet(en,tur,kayitKur(k,bugun()+aralik,hamKayit(en,tur)),'bildim',
       {t:1,d:1,n:1,b:1,y:ilk?1:0,m:(k>=EN_UST_KUTU&&onceki<EN_UST_KUTU)?1:0},source))return false;
     return k;

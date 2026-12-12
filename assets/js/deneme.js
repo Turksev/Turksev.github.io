@@ -9,6 +9,7 @@
   var karistir = window.YDS.karistir;
   var kacar = window.YDS.kacar;
   var Il = window.YDS.Ilerleme;
+  var Analiz = window.YDS.Analiz;
   var SoruKonu = window.YDS.SoruKonu;
   var Oturum = window.YDS.DenemeOturum || {
     kaydet: function () { return false; },
@@ -166,12 +167,14 @@
 
   function oturumKaydet() {
     if (!test.length || bitti) return false;
+    Analiz.guncelle();
     var kayitli = Oturum.kaydet(test, {
       sira: sira,
       tur: aktifTur,
       form: aktifForm,
       baslangic: baslangicZamani,
-      bitis: bitisZamani
+      bitis: bitisZamani,
+      tempo: $('tempoAc').checked
     });
     var bildirim = $('oturumKayitDurumu');
     if (bildirim) bildirim.textContent = kayitli
@@ -205,6 +208,7 @@
     baslangicZamani = bekleyenOturum.baslangic;
     bitisZamani = bekleyenOturum.bitis;
     kalanSaniye = bekleyenOturum.kalanSaniye;
+    $('tempoAc').checked = bekleyenOturum.tempo;
     bitti = false; kritikDuyuruldu = false;
     $('adet').value = String(test.length);
     if (aktifForm) $('form').value = aktifForm;
@@ -218,6 +222,7 @@
   }
 
   function oturumuBirak() {
+    Analiz.izle(null);
     sayacDurdur();
     Oturum.temizle();
     test = []; sira = 0; bitti = true; aktifForm = ''; aktifTur = 'karma';
@@ -233,6 +238,7 @@
   }
 
   function sureYaz() {
+    tempoYaz();
     var dk = Math.floor(kalanSaniye / 60), sn = kalanSaniye % 60, el = $('sure');
     el.textContent = (dk < 10 ? '0' : '') + dk + ':' + (sn < 10 ? '0' : '') + sn;
     el.classList.toggle('kritik', kalanSaniye <= 300);
@@ -263,6 +269,27 @@
   }
 
   function sayacDurdur() { if (sayacId) { clearInterval(sayacId); sayacId = null; } }
+  function sureBitti() {
+    if (bitti || !test.length || $('sinav').hidden) return true;
+    if (Date.now() < bitisZamani) return false;
+    sonucuGoster(true);
+    return true;
+  }
+
+  function tempoYaz() {
+    Analiz.guncelle();
+    if (!$('tempoAc').checked || !test.length) return;
+    var bos = test.filter(function (s) { return s.cevap === null; }).length;
+    $('soruSuresi').textContent = Analiz.zaman(test[sira].sureMs);
+    $('kalanPay').textContent = bos ? Analiz.zaman(Math.ceil(Math.max(0, bitisZamani - Date.now()) / (1000 * bos)) * 1000) : '—';
+  }
+
+  function sonraki(kosul) {
+    for (var i = 1; i < test.length; i++) {
+      var j = (sira + i) % test.length;
+      if (kosul(test[j])) return git(j);
+    }
+  }
   function bosluklu(metin) { return kacar(metin).replace(/----/g, '<span class="blank">----</span>'); }
 
   function ilerlemeGuncelle() {
@@ -275,6 +302,10 @@
 
   function soruyuGoster() {
     var s = test[sira];
+    Analiz.izle(s, bitisZamani);
+    $('tempoSoru').hidden = $('tempoPay').hidden = !$('tempoAc').checked;
+    $('cevabiSil').disabled = s.cevap === null;
+    tempoYaz();
     $('qKat').textContent = bolumAdi(sira, test.length) + (aktifForm ? ' · Form ' + aktifForm : '');
     $('qSayac').textContent = (sira + 1) + ' / ' + test.length;
     ilerlemeGuncelle();
@@ -301,6 +332,13 @@
   }
 
   function izgaraCiz() {
+    var bos = test.filter(function (s) { return s.cevap === null; }).length;
+    var isaretli = test.filter(function (s) { return s.isaret; }).length;
+    $('siradakiBos').disabled = bos <= (test[sira].cevap === null ? 1 : 0);
+    $('siradakiIsaret').disabled = isaretli <= (test[sira].isaret ? 1 : 0);
+    $('siradakiBos').textContent = 'Boş (' + bos + ')';
+    $('siradakiIsaret').textContent = 'İşaretli (' + isaretli + ')';
+    $('cevapSayaci').textContent = (test.length - bos) + ' / ' + test.length + ' cevaplandı';
     $('izgara').innerHTML = test.map(function (s, i) {
       var durum = s.isaret ? 'işaretli' : (s.cevap !== null ? 'cevaplandı' : 'boş');
       var sinif = 'ig' + (i === sira ? ' aktif' : '') + (s.isaret ? ' isaretli' : (s.cevap !== null ? ' cevapli' : ''));
@@ -310,12 +348,13 @@
   }
 
   function git(i) {
-    if (i < 0 || i >= test.length) return;
+    if (i < 0 || i >= test.length || sureBitti()) return;
     sira = i; oturumKaydet(); soruyuGoster();
     $('qText').focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: window.YDS.hareket() });
   }
   function cevapla(i) {
+    if (sureBitti()) return;
     test[sira].cevap = i; oturumKaydet(); soruyuGoster();
     var secili = $('qSecenekler').querySelector('[aria-checked="true"]');
     if (secili) secili.focus({preventScroll:true});
@@ -335,6 +374,11 @@
 
   function sonucuGoster(sureDoldu) {
     if (bitti) return;
+    if (test.length) {
+      Analiz.izle(null);
+      kalanSaniye = Math.max(0, Math.ceil((bitisZamani - Date.now()) / 1000));
+      sureDoldu = sureDoldu || !kalanSaniye;
+    }
     bitti = true; sayacDurdur();
     kullanimOlay('deneme-bitir');
     Oturum.temizle();
@@ -346,11 +390,11 @@
       else if (s.cevap === s.dogruIndex) {
         dogru++; katOzet[s.kat].d++;
         Il.kategoriKaydet(s.kat, true, s.id);
-        Il.yanlisCoz({ kat: s.kat, soru: s.soru });
+        Analiz.kaydet(s, true);
       } else {
         yanlis++; katOzet[s.kat].y++;
         Il.kategoriKaydet(s.kat, false, s.id);
-        Il.yanlisEkle({ kat: s.kat, soru: s.soru });
+        Analiz.kaydet(s, false);
       }
     });
     var puan = ydsPuani(dogru, test.length);
@@ -374,17 +418,21 @@
     $('sInceleme').innerHTML = test.map(function (s, i) {
       var durum = s.cevap === null ? '<span class="badge warn">boş</span>' :
         (s.cevap === s.dogruIndex ? '<span class="badge ok">doğru</span>' : '<span class="badge err">yanlış</span>');
-      var konu = s.konu ? '<a class="btn ghost sm" href="konular.html#' + encodeURIComponent(s.konu) + '">' +
-        kacar(s.konu) + ' konusunu çalış</a>' : '';
+      var konu = Analiz.konuLink(s);
       return '<div class="review-item"><span class="badge">' + (i + 1) + '</span> <span class="badge">' +
-        kacar(s.kat) + '</span> ' + durum + '<p class="q" lang="en" style="margin:8px 0 6px">' +
+        kacar(s.kat) + '</span> ' + durum + (s.isaret ? ' <span class="badge">İşaretli</span>' : '') +
+        ' <span class="small muted">' + (s.sureMs ? Analiz.zaman(s.sureMs) : 'Süre ölçülmedi') + '</span>' +
+        (s.metin ? '<details><summary>Parçayı göster</summary><p lang="en">' + bosluklu(s.metin) + '</p></details>' : '') +
+        '<p class="q" lang="en" style="margin:8px 0 6px">' +
         bosluklu(s.soru) + '</p>' +
         (s.cevap !== null && s.cevap !== s.dogruIndex ? '<p style="margin:0 0 4px"><span class="badge err">senin</span> <span lang="en">' + kacar(s.secenekler[s.cevap]) + '</span></p>' : '') +
         '<p style="margin:0 0 8px"><span class="badge ok">doğru</span> <span lang="en">' + kacar(s.secenekler[s.dogruIndex]) + '</span></p>' +
         '<p class="muted" style="margin:0 0 8px">' + s.ac + '</p>' +
         (celdiriciNotu(s) ? '<p class="small muted" style="margin:0 0 8px"><b>Çeldirici notu:</b> ' + kacar(celdiriciNotu(s)) + '</p>' : '') +
-        '<div class="review-actions">' + konu + '<span class="badge">' + kacar(SoruKonu.kaynakEtiketi(s)) + '</span></div></div>';
+        '<div class="review-actions">' + konu + '<span class="badge">' + kacar(SoruKonu.kaynakEtiketi(s)) + '</span></div>' +
+        Analiz.geribildirim(s) + '</div>';
     }).join('');
+    if (window.YDS.Analiz) Analiz.sonuc(test, true);
     gecmisiCiz();
     window.scrollTo({ top: 0, behavior: window.YDS.hareket() });
   }
@@ -429,10 +477,18 @@
   });
   $('geri').addEventListener('click', function () { git(sira - 1); });
   $('ileri').addEventListener('click', function () { git(sira + 1); });
+  $('siradakiBos').addEventListener('click', function () { sonraki(function (s) { return s.cevap === null; }); });
+  $('siradakiIsaret').addEventListener('click', function () { sonraki(function (s) { return s.isaret; }); });
+  $('cevabiSil').addEventListener('click', function () {
+    cevapla(null);
+    if (!bitti) $('qSecenekler').querySelector('.opt').focus({ preventScroll: true });
+  });
   $('isaretle').addEventListener('click', function () {
+    if (sureBitti()) return;
     test[sira].isaret = !test[sira].isaret; oturumKaydet(); soruyuGoster();
   });
   $('bitir').addEventListener('click', function () {
+    if (sureBitti()) return;
     var bosSayi = test.filter(function (s) { return s.cevap === null; }).length;
     var isaretli = test.filter(function (s) { return s.isaret; }).length;
     var uyari = 'Çalışmayı bitirmek istediğine emin misin?';
@@ -441,6 +497,7 @@
     if (confirm(uyari)) sonucuGoster(false);
   });
   $('birak').addEventListener('click', function () {
+    if (sureBitti()) return;
     if (this.getAttribute('data-onay') !== 'true') {
       this.setAttribute('data-onay', 'true');
       this.textContent = 'Oturumu bırakmayı onayla';
@@ -460,7 +517,7 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); git(sira + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); git(sira - 1); }
     else if (e.key === 'Escape') {
-      e.preventDefault(); test[sira].cevap = null; oturumKaydet(); soruyuGoster();
+      e.preventDefault(); $('cevabiSil').click();
     }
     else if (e.key.toLowerCase() === 'm') { e.preventDefault(); $('isaretle').click(); }
     else if (/^[1-5]$/.test(e.key)) {
@@ -483,6 +540,14 @@
     if (sayacId && !bitti) { e.preventDefault(); e.returnValue = ''; }
   });
   window.addEventListener('pagehide', oturumKaydet);
+  document.addEventListener('visibilitychange', function () {
+    if (!sayacId || bitti) return;
+    if (document.hidden) oturumKaydet();
+    else if (!sureBitti()) {
+      kalanSaniye = Math.ceil((bitisZamani - Date.now()) / 1000);
+      sureYaz();
+    }
+  });
 
   formlariDoldur(); dagilimBilgisi(); gecmisiCiz(); oturumKartiniCiz();
 })();

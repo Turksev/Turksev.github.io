@@ -15,6 +15,8 @@ if (!Array.isArray(words)) throw new Error('Kelime dizini bulunamadı');
 const counts = {katman:{}, kelime:words.length, obek:w.OBEKLER.length, soru:w.SORULAR.length,
   aile:w.AILELER.length, aileUye:w.AILELER.reduce((n,a)=>n+a.u.length,0), baglac:w.BAGLACLAR.length, konu:w.KONULAR.reduce((n,a)=>n+a.u.length,0),
   cumle:w.CUMLELER_DIZIN.toplam, obekTur:{}};
+counts.kategoriler = {};
+for(const s of w.SORULAR) counts.kategoriler[s.kat]=(counts.kategoriler[s.kat]||0)+1;
 for (const d of words) counts.katman[d.k] = (counts.katman[d.k] || 0) + 1;
 for (const o of w.OBEKLER) counts.obekTur[o.y] = (counts.obekTur[o.y] || 0) + 1;
 const source = '/* Site sayıları — tools/sayilar-uret.js üretir; son yayımlanan veri esas alınır. */\nwindow.SAYILAR = ' + JSON.stringify(counts) + ';\n';

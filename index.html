@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script data-yds-release>window.YDS_SURUM="7bfd910b148e";window.YDS_VARLIK_KOKU="/releases/7bfd910b148e/";</script>
+<script data-yds-release>window.YDS_SURUM="4640522d8aac";window.YDS_VARLIK_KOKU="/releases/4640522d8aac/";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YDS Hazırlık — Kelime, Gramer ve Deneme Soruları</title>
-<meta name="description" content="YDS'ye hazırlananlar için ücretsiz kelime listesi, konu anlatımlı gramer notları ve çözümlü deneme soruları. Açılışta yedi kelime katmanında ne var, ne kaldı.">
+<meta name="description" content="YDS'ye hazırlananlar için ücretsiz kelime listesi, konu anlatımlı gramer notları ve çözümlü deneme soruları. Günlük planın, sınav hedefin ve kelime haritan.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233b5bdb'/><text y='68' x='50' text-anchor='middle' font-size='46' font-family='sans-serif' font-weight='bold' fill='white'>Y</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3b5bdb">
-<link rel="apple-touch-icon" href="/releases/7bfd910b148e/assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="/releases/4640522d8aac/assets/img/icon-192.png">
 <link rel="canonical" href="https://turksev.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="YDS Hazırlık">
@@ -34,16 +34,19 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/releases/7bfd910b148e/assets/css/style.css">
-<link rel="stylesheet" href="/releases/7bfd910b148e/assets/css/acilis.css">
-<script src="/releases/7bfd910b148e/assets/js/main.js"></script>
-<script src="/releases/7bfd910b148e/data/kelime-aliaslari.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/esitleme-veri.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/esitleme-depo.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/kullanim-hesap.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/kullanim.js"></script>
+<link rel="stylesheet" href="/releases/4640522d8aac/assets/css/style.css">
+<link rel="stylesheet" href="/releases/4640522d8aac/assets/css/acilis.css">
+<link rel="stylesheet" href="/releases/4640522d8aac/assets/css/bugun.css">
+<script src="/releases/4640522d8aac/assets/js/main.js"></script>
+<script src="/releases/4640522d8aac/data/kelime-aliaslari.js"></script>
+<script src="/releases/4640522d8aac/assets/js/esitleme-veri.js"></script>
+<script src="/releases/4640522d8aac/assets/js/esitleme-depo.js"></script>
+<script src="/releases/4640522d8aac/assets/js/kullanim-hesap.js"></script>
+<script src="/releases/4640522d8aac/assets/js/kullanim.js"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
+<link rel="stylesheet" href="/releases/4640522d8aac/assets/css/tasarim.css">
+<script src="/releases/4640522d8aac/assets/js/plan.js"></script>
 </head>
 <body>
 
@@ -52,30 +55,14 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html"><span class="dot">YDS</span> Hazırlık</a>
-    <nav class="site-nav">
-      <a href="ana-sayfa.html">Ana sayfa</a>
+    <nav class="site-nav" aria-label="Ana menü">
+      <a href="index.html">Bugün</a>
       <a href="kelimeler.html">Kelimeler</a>
-      <a href="istatistik.html">İstatistik</a>
-      <details class="nav-grup">
-        <summary>Gramer</summary>
-        <div class="nav-alt">
-          <a href="konular.html">Konular</a>
-          <a href="gramer.html">Hızlı Gramer</a>
-          <a href="baglaclar.html">Bağlaçlar</a>
-        </div>
-      </details>
-      <a href="aileler.html">Aileler</a>
-      <a href="obekler.html">Öbekler</a>
-      <a href="cumleler.html">Cümleler</a>
-      <details class="nav-grup">
-        <summary>Sorular</summary>
-        <div class="nav-alt">
-          <a href="quiz.html">Alıştırma</a>
-          <a href="deneme.html">Deneme</a>
-        </div>
-      </details>
+      <details class="nav-grup"><summary>Kütüphane</summary><div class="nav-alt"><a href="index.html#harita">Kelime haritası</a><a href="favoriler.html">Favorilerim</a><a href="okuma.html#iliskiler">Kelime ilişkileri</a><a href="aileler.html">Kelime aileleri</a><a href="obekler.html">Öbekler</a><a href="cumleler.html">Cümleler</a><a href="konular.html">Konu haritası</a><a href="gramer.html">Hızlı gramer</a><a href="baglaclar.html">Bağlaçlar</a></div></details>
+      <a href="okuma.html">Okuma</a>
+      <details class="nav-grup"><summary>Sorular</summary><div class="nav-alt"><a href="quiz.html">Alıştırma</a><a href="deneme.html">Süreli deneme</a><a href="quiz.html?kategori=__yanlis#defterAnaliz">Yanlış defteri</a><a href="oyunlar.html">Oyunlar</a></div></details>
+      <details class="nav-grup"><summary>Gelişim</summary><div class="nav-alt"><a href="istatistik.html">İstatistik</a><a href="ana-sayfa.html">Sınav karnesi</a><a href="index.html#basarilar">Başarılarım</a><a href="durum.html">Kart durumum</a><a href="ayarlar.html">Veri ayarları</a></div></details>
       <a href="ara.html">Ara</a>
-      <a href="oyunlar.html">Oyunlar</a>
     </nav>
     <button class="theme-toggle" type="button" title="Temayı değiştir">☾</button>
   </div>
@@ -83,12 +70,90 @@
 
 <main id="icerik" tabindex="-1">
 
-  <section class="acilis-hero" aria-labelledby="acilisBaslik">
+  <div class="wrap bugun" id="bugun">
+    <section class="gun-karsila" aria-labelledby="gunBaslik">
+      <svg class="gun-manzara" viewBox="0 0 540 248" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="gunDogus" x2="0" y2="1"><stop stop-color="#ffbf69"/><stop offset="1" stop-color="#ffeab0"/></linearGradient>
+          <linearGradient id="gunDag" x2="1" y2="0.32"><stop stop-color="#5877ec"/><stop offset="1" stop-color="#243fa7"/></linearGradient>
+        </defs>
+        <g fill="#ffd594"><circle cx="314" cy="108" r="98" opacity=".18"/><circle cx="314" cy="108" r="78" opacity=".32"/><circle cx="314" cy="108" r="60" fill="url(#gunDogus)"/></g>
+        <g fill="white" opacity=".76"><path d="M105 84q4-13 24-12c4-23 38-26 48-4 16-4 27 4 31 16Z"/><path d="M459 54c7-8 13-8 19-7 7-19 33-17 39 0q12-1 17 7Z"/></g>
+        <path fill="#9dbcf7" d="m12 248 109-68 31 6 94-70 32 21 71-44 48 32 93-44 50 37v130Z"/>
+        <path fill="#e5efff" d="m211 142 35-26 32 21-18-4-14 6-6-9Z"/>
+        <path fill="#668ce4" d="m48 248 140-85 50 18 82-48 51 23 62-70 107 59v103Z"/>
+        <path fill="url(#gunDag)" d="m0 248 94-17 74-29 60-6 79-43 43 4 83-71 64 52 43-11v121Z"/>
+        <path fill="#1c3592" opacity=".62" d="M433 86l1 59-22 15-31 88h159V127l-43 11Z"/>
+        <path fill="#c1dcff" d="M174 248c38-37 153-40 152-57s-36-14-1-28c21-8 53-15 68-31l40-46-34 47c-17 21-52 24-63 34-10 10 17 9 16 23-1 24-106 39-113 58Z"/>
+        <path d="M433 86V37" stroke="#192c65" stroke-width="3" stroke-linecap="round"/>
+        <path d="M434 38c14-7 22 10 42 3l-9 11 7 10c-19 5-27-11-40-4Z" fill="#f65539"/>
+        <g fill="none" stroke="#4566a2" stroke-width="2" stroke-linecap="round"><path d="M223 61q7-2 12 4 4-8 12-8M252 45q6-1 9 3 3-5 9-5"/></g>
+      </svg>
+      <div class="gun-icerik">
+        <div class="gun-etiket"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="gunTarih">Günlük plan</span></div>
+        <h1 id="gunBaslik">Bugün ne kadar vaktin var?</h1>
+        <div class="gun-sec">
+          <div class="gun-sure" role="group" aria-label="Günlük çalışma süresi">
+            <button type="button" data-dk="10" aria-pressed="false">10 dk</button>
+            <button type="button" data-dk="20" aria-pressed="true">20 dk</button>
+            <button type="button" data-dk="40" aria-pressed="false">40 dk</button>
+          </div>
+          <a class="btn" id="gunBasla" href="kelimeler.html?calis=1"><span>Çalışmaya başla</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <div class="gun-satir">
+      <section class="gun-kart" aria-labelledby="gunPlanBaslik">
+        <div class="gun-yan"><h2 id="gunPlanBaslik">Çalışma sıran</h2><span id="gunToplam"></span></div>
+        <div id="gunAdim" aria-live="polite"><a href="kelimeler.html">Kelime çalış</a> · <a href="quiz.html">Soru çöz</a> · <a href="okuma.html">Metin oku</a></div>
+      </section>
+      <section class="gun-kart gun-hedef" aria-labelledby="hedefBaslik">
+        <div class="gun-yan"><h2 id="hedefBaslik">Sınav hedefin</h2>
+          <button class="gun-link" type="button" id="hedefAc" aria-controls="hedefDialog">Hedef belirle</button>
+        </div>
+        <div id="hedefDurum"></div>
+        <div id="odakBilgi"></div>
+      </section>
+    </div>
+    <div class="gun-satir" id="basarilar">
+      <section class="gun-kart" aria-labelledby="grafikBaslik">
+        <div class="gun-yan"><h2 id="grafikBaslik">Çalışma ritmin</h2>
+          <div class="gun-aralik" role="group" aria-label="Grafik dönemi">
+            <button type="button" data-gun="7" aria-pressed="true">7 gün</button>
+            <button type="button" data-gun="14" aria-pressed="false">14 gün</button>
+            <button type="button" data-gun="30" aria-pressed="false">30 gün</button>
+          </div>
+        </div>
+        <div class="gun-legend"><span>Kart</span><span>Soru</span><output id="gunDetay" aria-live="polite"></output></div>
+        <div id="gunGrafik" role="group" aria-label="Günlük kart ve soru sayıları"></div>
+        <p id="gunBos" hidden>İlk kartını yanıtladığında veya bir soru çözdüğünde grafik dolmaya başlayacak.</p>
+        <a class="gun-link" href="istatistik.html">Ayrıntılı istatistikler →</a>
+      </section>
+      <section class="gun-kart" aria-labelledby="rozetBaslik">
+        <div class="gun-yan"><h2 id="rozetBaslik">Başarıların</h2><span id="gunSeri"></span></div>
+        <div id="gunPuan"></div>
+        <div id="gunRozet"></div>
+        <p id="rozetIpucu" aria-live="polite">Rozet koşullarını görmek için bir rozet seç.</p>
+        <details class="gun-acikla"><summary>Puanlar nasıl hesaplanır?</summary>Her kart yanıtı 1, kayıtlı her soru yanıtı 2 çalışma puanı değerinde. Soru geçmişi sınırlı olduğundan eski yanıtların bir kısmı görünmeyebilir. Her 100 puanda seviye atlarsın. Seri ve puanlar kayıtlı geçmişten hesaplanır. Bunlar sınav puanını göstermez.</details>
+      </section>
+    </div>
+    <dialog id="hedefDialog" aria-labelledby="dialogBaslik">
+      <form id="hedefForm">
+        <h2 id="dialogBaslik">Hedefini belirle</h2>
+        <label>Hedef puanın<select name="puan"><option value="0">Henüz seçmedim</option><option>50</option><option>65</option><option>80</option><option>90</option></select></label>
+        <label>Sınav tarihi (isteğe bağlı)<input type="date" name="tarih" max="2100-12-31"></label>
+        <label>Haftada kaç gün çalışacaksın?<select name="hafta"><option value="1">1 gün</option><option value="2">2 gün</option><option value="3">3 gün</option><option value="4">4 gün</option><option value="5">5 gün</option><option value="6">6 gün</option><option value="7">7 gün</option></select></label>
+        <p class="small muted">Tercihlerin bu tarayıcıda saklanır. Sınava son iki hafta kaldığında planın önce yanlışlarına ağırlık verir.</p>
+        <div class="gun-sec"><button type="button" class="btn ghost" id="hedefVazgec">Vazgeç</button><button class="btn" type="submit">Kaydet</button></div>
+      </form>
+    </dialog>
+  </div>
+  <section id="harita" class="acilis-hero" aria-labelledby="acilisBaslik">
     <div class="acilis-arka" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i></div>
     <div class="wrap acilis-ic">
       <div class="acilis-metin">
-        <p class="acilis-selam canli" style="--i:0" id="acilisSelam">Hoş geldin</p>
-        <h1 class="canli" style="--i:1" id="acilisBaslik">Kelime haritana hoş geldin</h1>
+        <p class="acilis-selam canli" style="--i:0" id="haritaEtiket">Kelime haritası</p>
+        <h2 class="canli" style="--i:1" id="acilisBaslik">Kelime haritana hoş geldin</h2>
         <p class="lead canli" style="--i:2" id="acilisOzet">Yedi katmanda <b id="ac-kelime">9.379</b> kelime: hangisinde ne kaldı, ne öğrenildi, bugün ne bekliyor; hepsi burada.</p>
         <div class="hero-actions canli" style="--i:3">
           <a class="btn" href="kelimeler.html?calis=1" id="acilisDeste">Bugünün destesini çalış</a>
@@ -128,13 +193,13 @@
       <div class="hizli-izgara canli" style="--i:1">
         <a class="card hizli" href="ana-sayfa.html">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
-          <h3>Ana sayfa</h3>
+          <h3>Sınav karnesi</h3>
           <p>İlerleme paneli, yanlış defteri, deneme geçmişi ve YDS soru dağılımı.</p>
         </a>
         <a class="card hizli" href="konular.html">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span>
           <h3>Konu Haritası</h3>
-          <p>129 ünitede konu anlatımı, çözüm yolu ve mini uygulama.</p>
+          <p>150 ünitede konu anlatımı, çözüm yolu ve mini uygulama.</p>
         </a>
         <a class="card hizli" href="obekler.html">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></span>
@@ -170,12 +235,14 @@
   </div>
 </footer>
 
-<script src="/releases/7bfd910b148e/data/sayilar.js"></script>
-<script src="/releases/7bfd910b148e/data/katman-uyelik.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/ilerleme.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/veri.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/acilis.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/esitleme-ayar.js"></script>
-<script src="/releases/7bfd910b148e/assets/js/esitleme-v2.js"></script>
+<script src="/releases/4640522d8aac/data/sayilar.js"></script>
+<script src="/releases/4640522d8aac/data/katman-uyelik.js"></script>
+<script src="/releases/4640522d8aac/assets/js/ilerleme.js"></script>
+<script src="/releases/4640522d8aac/assets/js/veri.js"></script>
+<script src="/releases/4640522d8aac/assets/js/acilis.js"></script>
+<script src="/releases/4640522d8aac/assets/js/istatistik-hesap.js"></script>
+<script src="/releases/4640522d8aac/assets/js/bugun.js"></script>
+<script src="/releases/4640522d8aac/assets/js/esitleme-ayar.js"></script>
+<script src="/releases/4640522d8aac/assets/js/esitleme-v2.js"></script>
 </body>
 </html>

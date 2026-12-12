@@ -136,7 +136,7 @@
     var yol = location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.site-nav a').forEach(function (a) {
       var hedef = a.getAttribute('href');
-      if (hedef === yol || (yol === 'index.html' && hedef === './')) {
+      if (hedef === '../'+yol || hedef === yol || (yol === 'index.html' && hedef === './')) {
         a.setAttribute('aria-current', 'page');
         /* Bağlantı açılır bir grubun içindeyse grup başlığı da vurgulanır.
            Grup bilerek açılmıyor: yoksa o sayfa her açıldığında panel açık gelirdi. */
@@ -144,6 +144,28 @@
         if (grup) grup.classList.add('etkin');
       }
     });
+  }
+
+  function mobilMenu() {
+    if (!document.querySelector('.site-nav')) return;
+    var nav = document.createElement('nav');
+    nav.className='alt-menu';
+    nav.setAttribute('aria-label','Hızlı erişim');
+    var prefix = location.pathname.includes('/konu/') ? '../' : '';
+    var page = location.pathname.split('/').pop() || 'index.html';
+    if(!nav || !document.body || !document.body.appendChild) return;
+    nav.innerHTML = [
+      ['index','Bugün','M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9'],
+      ['kelimeler','Kelimeler','M4 6h16v12H4zM7 3h10M7 21h10M9 14l3-5 3 5M10 13h4'],
+      ['okuma','Okuma','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
+      ['quiz','Sorular','M9 5H5v16h14V5h-4M9 3h6v4H9zM9 14l2 2 5-5'],
+      ['istatistik','Gelişim','M3 21h18M6 17V9m6 8V3m6 14v-5']
+    ].map(function(row){
+      var active = row[0]+'.html'===page || (page==='deneme.html' && row[0]==='quiz') ||
+        (['ana-sayfa.html','durum.html'].includes(page) && row[0]==='istatistik');
+      return '<a href="'+prefix+row[0]+'.html"'+(active?' aria-current="location"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+row[2]+'"/></svg>'+row[1]+'</a>';
+    }).join('');
+    document.body.appendChild(nav);
   }
 
   /* ---------- ortak erişilebilir gezinme ---------- */
@@ -306,7 +328,7 @@
     });
 
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (kayit) {
+      navigator.serviceWorker.register('/sw.js').then(function (kayit) {
         guncellemeBildir(kayit);
         kayit.addEventListener('updatefound', function () {
           var yeni = kayit.installing;
@@ -372,6 +394,7 @@
     if (btn) btn.addEventListener('click', temaDegistir);
     butonuGuncelle();
     aktifBaglanti();
+    mobilMenu();
 
     depoCubugu();
 

@@ -34,6 +34,8 @@ async function axeAndLayout(page, label) {
 // Kartı ekranın ortasına anında getirir ve orada olduğunu doğrular. Site yumuşak
 // kaydırma kullanır; ölçüm kaydırma bitmeden alınırsa kart ekran dışında görünür.
 async function centerCard(page) {
+  // Kartın 190 ms giriş hareketinden sonraki konumu karşılaştır.
+  await settled(page);
   await page.evaluate(() => {
     const kok = document.documentElement, eski = kok.style.scrollBehavior;
     kok.style.scrollBehavior = 'auto';
@@ -330,6 +332,9 @@ async function main() {
     /* ---------- Telefon: alttan açılan panel ---------- */
     const phone = await fresh({width: 375, height: 740});
     await startDeck(phone, base + '/kelimeler.html');
+    const normalPadding = await phone.evaluate(() => getComputedStyle(document.body).paddingBottom);
+    const bar = await phone.locator('.alt-menu').boundingBox();
+    assert.ok(bar && parseFloat(normalPadding) >= bar.height, 'Bottom navigation clears page content');
     await phone.locator('#kartAlan [data-sozluk-ac]').click();
     await phone.locator('#sozlukPanel').waitFor({state: 'visible'});
     await settled(phone);
@@ -337,6 +342,9 @@ async function main() {
     let sheet = await phone.locator('#sozlukPanel').boundingBox();
     assert.ok(Math.abs(sheet.y + sheet.height - 740) <= 1, 'Sheet is anchored to the bottom');
     assert.ok(sheet.height > 740 * 0.45 && sheet.height < 740 * 0.65, 'Default sheet height ' + sheet.height);
+    assert.ok(await phone.locator('.alt-menu').isHidden());
+    const inset = await phone.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom));
+    assert.ok(Math.abs(inset - sheet.height) <= 2, 'Sheet inset replaces the mobile navigation inset');
     assert.ok(sheet.width >= 374, 'Sheet spans the width');
     const phoneCard = await phone.locator('#kart').boundingBox();
     assert.ok(phoneCard.y < sheet.y, 'Card starts above the sheet');
@@ -375,7 +383,8 @@ async function main() {
     await phone.setViewportSize({width: 375, height: 740});
     await settled(phone);
     await phone.locator('#sozlukKapat').click();
-    assert.equal(await phone.evaluate(() => getComputedStyle(document.body).paddingBottom), '0px', 'Closing removes the sheet padding');
+    assert.equal(await phone.evaluate(() => getComputedStyle(document.body).paddingBottom), normalPadding, 'Closing restores bottom navigation padding');
+    assert.ok(await phone.locator('.alt-menu').isVisible());
 
     /* ---------- Geç gelen veri odaktaki bağlantıyı silmez, tuş karta gitmez ---------- */
     const gated = await fresh({width: 1280, height: 900});

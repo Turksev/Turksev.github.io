@@ -2,7 +2,7 @@
    Kelime sayfası — katman seçimi, aralıklı tekrar (Leitner),
    arama/filtre, kart modu, ipucu ve sesli okuma
 
-   Dizin (7.912 kelime ve yapı) her zaman bellektedir; örnek cümleler yalnız
+   Dizin her zaman bellektedir; örnek cümleler yalnız
    seçili katmanlar için indirilir. Bu yüzden liste ve deste hep
    "seçili katmanlar" üzerinde çalışır.
    ============================================================ */
@@ -21,6 +21,7 @@
   var karistir = window.YDS.karistir;
   var Il = window.YDS.Ilerleme;
   var Veri = window.YDS.Veri;
+  var Favoriler = window.YDS.Favoriler;
   var ILERLEME_TURU = 'kelime';
 
   var KATMAN_ANAHTAR = 'yds-katmanlar';
@@ -42,6 +43,10 @@
   var kartAcik = false;
   var kartModu = false;
   var desteModu = false;
+  var planOturumu = null;
+  var yuklemeNo = 0;
+  var katmanHazir = false;
+  var kartHareketi = null;
   var ipucuAcik = false;
   var kartOrnekKelime = null;
   var kartOrnekleri = [];
@@ -101,24 +106,40 @@
   }
 
   function katmanlariUygula() {
+    var istek = ++yuklemeNo;
+    katmanHazir = false;
+    $('desteBasla').disabled = true;
+    $('devamEt').hidden = $('testBasla').hidden = $('katmanTekrar').hidden = true;
+    $('desteBilgi').textContent = 'Kartlar hazırlanıyor…';
     Depo.yaz(KATMAN_ANAHTAR, secili);
     katmanlariCiz();
     elSayac.textContent = 'Katmanlar yükleniyor…';
 
     return Veri.katmanlariYukle(secili).then(function () {
+      if (istek !== yuklemeNo) return false;
+      katmanHazir = true;
       havuz = DIZIN.filter(function (d) { return secili.indexOf(d.k) !== -1; });
       // Açık deste eski havuzdan kurulmuştu: liste yeniden süzülünce deste sayılmaz.
       desteModu = false;
       desteyiCiz();
       filtrele();
+      return true;
     }).catch(function (e) {
+      if (istek !== yuklemeNo) return false;
+      katmanHazir = false;
+      $('desteBasla').disabled = true;
+      $('katmanTekrar').hidden = false;
+      $('desteBilgi').textContent = 'Kartlar yüklenemedi. Bağlantını kontrol edip yeniden dene.';
       elSayac.textContent = 'Katman yüklenemedi: ' + e.message;
+      return false;
     });
   }
+  $('katmanTekrar').addEventListener('click', function () { katmanlariUygula().then(dogrudanBaslat); });
 
   /* ---------- bugünün destesi ---------- */
 
   function desteyiCiz() {
+    if (!katmanHazir) return;
     var o = Il.leitnerOzet(havuz.map(function (d) { return { en: d.e }; }), ILERLEME_TURU);
 
     $('desteBilgi').textContent = havuz.length
@@ -347,6 +368,7 @@
           '</div>' +
         '</div>' +
         '<div class="act">' +
+          (Favoriler ? Favoriler.dugmeHtml(d.e) : '') +
           '<button class="star bilgi" type="button" data-ne="bilgi" title="Sınavdaki kullanımı" aria-label="' +
             kacar(d.e) + ' kelimesinin sınavdaki kullanımını göster">ℹ</button>' +
           '<button class="btn ghost sm" type="button" data-ne="calis" aria-label="' + kacar(d.e) +
@@ -460,6 +482,13 @@
     // Bir gösterimde ipucu, cevap ve yeniden çizimler aynı örneği kullanır.
     // Sadece yeni karta geçişte (tek kartlı destede de) yeni örnek seçilir.
     if (kartOrnekKelime !== d.e || kartOrnekleri.length !== tam.a.length) {
+      if (elKart.animate && window.YDS.hareket() === 'smooth') {
+        if (kartHareketi) kartHareketi.cancel();
+        kartHareketi = elKart.animate([
+          {opacity: 0.5, transform: 'translateY(7px) scale(.992)'},
+          {opacity: 1, transform: 'none'}
+        ], {duration: 190, easing: 'ease-out'});
+      }
       kartOrnekKelime = d.e;
       kartAcik = false;
       ipucuAcik = false;
@@ -467,6 +496,16 @@
     }
 
     $('kartOn').textContent = d.e;
+    $('kartIliskiler').href = 'okuma.html?kelime=' + encodeURIComponent(d.e) + '#iliskiler';
+    $('kartIliskiler').hidden = !kartAcik;
+    $('planOzet').hidden = !desteModu || !planOturumu;
+    if (desteModu && planOturumu) {
+      $('planSayac').textContent = planOturumu.yanit + ' / ' + planOturumu.hedef + ' kart yanıtlandı';
+      $('planIlerleme').max = planOturumu.hedef;
+      $('planIlerleme').value = planOturumu.yanit;
+    }
+    takvimiCiz(d.e);
+    if (Favoriler) Favoriler.dugmeCiz($('kartFavori'), d.e);
     var sonaAtildi = Il.sonaAtildiMi(d.e, ILERLEME_TURU);
     $('kartKutu').innerHTML = KUTU_ADI[Il.kutu(d.e, ILERLEME_TURU)] +
       (Il.mezunMu(d.e, ILERLEME_TURU) ? ' · öğrenildi, yeniden sorulmaz'
@@ -540,6 +579,18 @@
     if (window.YDS.Sozluk) window.YDS.Sozluk.denetle();
   }
 
+  function takvimiCiz(en) {
+    var alan = $('kartTakvim'), u = window.YDS.Uyarlama;
+    alan.hidden = true;
+    if (!kartAcik || !u || !u.etkin() || sozlukBakilan[en]) return;
+    var r = Il.kayit(en, ILERLEME_TURU);
+    var kutu = (r ? r.k : 0) + 1;
+    if (kutu > 4) return;
+    var gun = u.aralik(en, Il.ARALIK[kutu], r, Il.bugun());
+    alan.textContent = 'Bildim dersen ' + (gun === 1 ? 'yarın' : gun + ' gün sonra') + ' tekrar edeceksin.';
+    alan.hidden = false;
+  }
+
   function kartGit(adim) {
     if (!suzulmus.length) return;
     kartIndex = (kartIndex + adim + suzulmus.length) % suzulmus.length;
@@ -568,7 +619,7 @@
     if (ne === 'zaten') sonuc = Il.zatenBiliyorum(d.e, ILERLEME_TURU);
     else if (ne === 'yanlis') sonuc = Il.yanlis(d.e, ILERLEME_TURU);
     else if (sozlukBakilan[d.e]) sonuc = Il.ipucuyla(d.e, ILERLEME_TURU);
-    else sonuc = Il.dogru(d.e, ILERLEME_TURU);
+    else sonuc = Il.dogru(d.e, ILERLEME_TURU, 'kart', window.YDS.Uyarlama && window.YDS.Uyarlama.aralik);
     if (sonuc === false) { window.YDS.depolamaUyarisi(); return; }
     // Yalnız bu kartın işareti kalkar; sözlükte bakılmış başka kartlar işaretini korur.
     delete sozlukBakilan[d.e];
@@ -577,6 +628,7 @@
     desteyiCiz();
 
     if (desteModu) {
+      if (planOturumu) planOturumu.yanit++;
       suzulmus.splice(kartIndex, 1);
       if (!suzulmus.length) { desteBitti(); return; }
       if (kartIndex >= suzulmus.length) kartIndex = 0;
@@ -615,11 +667,22 @@
   }
 
   function desteBitti() {
+    var plan = planOturumu;
     desteModu = false;
     kartModu = false;
     $('mod').textContent = 'Kart moduna geç';
     elDurum.value = '';
     filtrele();
+    if (plan) {
+      var bitti = plan.yanit === plan.hedef;
+      $('planDonus').hidden = false;
+      $('planSonuc').textContent = bitti
+        ? 'Kelime çalışması tamamlandı. ' + plan.yanit + ' kart yanıtladın.'
+        : plan.hedef + ' karttan ' + plan.yanit + ' tanesini yanıtladın. Atlanan kartlar tamamlanmış sayılmadı.';
+      $('planDonus').scrollIntoView({ behavior: window.YDS.hareket(), block: 'center' });
+      if (bitti && window.YDS.Plan) window.YDS.Plan.tamamla('kelime');
+      return;
+    }
     elSayac.textContent = DESTE_BITTI;
 
     // Deste bitince test daveti: bugün çalışılanlar yeterliyse göster.
@@ -659,6 +722,8 @@
   }
 
   function ciz() {
+    if (!desteModu) planOturumu = null;
+    $('planDonus').hidden = true;
     guncelleSayac();
     filtreEtiketleri.forEach(function (etiket) { etiket.hidden = desteModu; });
     var bosMu = suzulmus.length === 0;
@@ -734,14 +799,14 @@
     ciz();
   });
 
-  function desteyiBaslat(kaydir) {
+  function desteyiBaslat(kaydir, limit) {
     // Deste filtreden değil, doğrudan Ilerleme'den kurulur: günlük hedef kadar yeni kelime +
     // kalan yere tekrarı gelenler (Il.destelik). Bellekteki kopya bayat olabilir
     // (bkz. desteyiAyikla): önce depodan tazelenir, deste özeti de aynı kayıtlarla çizilir.
     Il.tazele();
     desteyiCiz();
     var destelik = Il.destelik(havuz.map(function (d) { return { en: d.e }; }), ILERLEME_TURU);
-    var kume = {};
+    var kume = Object.create(null);
     destelik.forEach(function (x) { kume[x.en] = true; });
 
     elAra.value = ''; elTip.value = ''; elDurum.value = '';
@@ -754,6 +819,11 @@
     suzulmus = [0, 1, 2, 3].reduce(function (toplam, b) {
       return toplam.concat(karistir(secilen.filter(function (d) { return blok(d) === b; })));
     }, []);
+    if (window.YDS.Uyarlama) suzulmus = window.YDS.Uyarlama.hazirla(havuz, suzulmus, limit);
+    if (!suzulmus.length) return;
+    planOturumu = limit ? {hedef: suzulmus.length, yanit: 0} : null;
+    seciliKutu = null;
+    $('testDavet').hidden = true;
     if (suzulmus.length) kullanimOlay('deste-baslat');
 
     desteModu = true;
@@ -766,7 +836,7 @@
     $('mod').textContent = 'Liste moduna dön';
     $('disKatman').hidden = true;
     ciz();
-    if (kaydir !== false) elKartAlan.scrollIntoView({ behavior: window.YDS.hareket(), block: 'center' });
+    if (kaydir !== false) elKartAlan.scrollIntoView({ behavior: window.YDS.hareket(), block: 'start' });
   }
   $('desteBasla').addEventListener('click', function () { desteyiBaslat(true); });
 
@@ -948,6 +1018,23 @@
   });
 
   /* ---------- başlat ---------- */
+  var uyarlama = window.YDS.Uyarlama;
+  if (uyarlama) {
+    $('uyarlamaSecimi').hidden = false;
+    $('uyarlama').checked = uyarlama.etkin();
+    $('uyarlama').addEventListener('change', function () {
+      if (!uyarlama.ayarla(this.checked)) {
+        this.checked = uyarlama.etkin();
+        window.YDS.depolamaUyarisi();
+      }
+      if (kartModu) kartCiz();
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key && e.key !== uyarlama.anahtar) return;
+      $('uyarlama').checked = uyarlama.etkin();
+      if (kartModu) kartCiz();
+    });
+  }
   $('toplamKelime').textContent = DIZIN.length.toLocaleString('tr-TR');
   window.YDS.desteAyarlariBagla(function () {
     desteyiCiz();
@@ -957,13 +1044,14 @@
         $('mod').textContent = 'Kart moduna geç';
         filtrele();
         elSayac.textContent = 'Deste yeni ayarlara göre durduruldu.';
-      } else desteyiBaslat(false);
+      } else desteyiBaslat(false, planOturumu && planOturumu.hedef - planOturumu.yanit);
     }
   });
   // Arama sayfasından "Kelime sayfasında aç" ile gelen ?q=... sorgusu
   var gelenQ = new URLSearchParams(location.search).get('q');
   if (gelenQ) elAra.value = gelenQ;
   var dogrudanDeste = new URLSearchParams(location.search).get('calis') === '1';
+  var planSiniri = uyarlama && uyarlama.sinir(new URLSearchParams(location.search).get('limit'));
   // Açılış sayfasındaki katman kartından gelen ?katman=3 (ya da 3,4): o katmanlar seçilir
   // ve tercih olarak kaydedilir; katman düğmesine basmakla aynı etki.
   var gelenKatman = (new URLSearchParams(location.search).get('katman') || '').split(',')
@@ -976,7 +1064,7 @@
   if ((gelenKatman.length || dogrudanDeste) && window.history && window.history.replaceState) {
     try {
       var temiz = new URLSearchParams(location.search);
-      temiz.delete('katman'); temiz.delete('calis');
+      temiz.delete('katman'); temiz.delete('calis'); temiz.delete('limit');
       var kalan = temiz.toString();
       window.history.replaceState(null, '', location.pathname + (kalan ? '?' + kalan : '') + location.hash);
     } catch (e) {}
@@ -999,8 +1087,15 @@
     isaretli: function (anahtar) { return !!sozlukBakilan[anahtar]; }
   });
 
+  function dogrudanBaslat(hazir) {
+    if (!hazir || !dogrudanDeste) return;
+    dogrudanDeste = false;
+    if (!$('desteBasla').disabled) desteyiBaslat(true, planSiniri);
+    else if (planSiniri) {
+      $('planDonus').hidden = false;
+      $('planSonuc').textContent = 'Bu seçimle çalışılacak kart yok. Katmanları veya deste ayarlarını değiştirebilirsin.';
+    }
+  }
   katmanlariCiz();
-  katmanlariUygula().then(function () {
-    if (dogrudanDeste && !$('desteBasla').disabled) $('desteBasla').click();
-  });
+  katmanlariUygula().then(dogrudanBaslat);
 })();

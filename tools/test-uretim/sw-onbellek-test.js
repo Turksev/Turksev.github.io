@@ -66,6 +66,13 @@ function getir(url, mode) {
   agCevrimdisi = false;
   assert.equal(await (await getir(bilinmeyen)).text(), 'ağdan');
   assert.ok(depo.get(guncel).has(bilinmeyen), 'ağdan gelen yanıt güncel önbelleğe yazılır');
+  const open=caches.open;
+  caches.open=()=>Promise.reject(new Error('Depolama kapalı'));
+  assert.equal(await (await getir(bilinmeyen)).text(),'ağdan');
+  assert.equal(await (await getir(bilinmeyen,'navigate')).text(),'ağdan');
+  caches.open=async ad=>({...await open(ad),put:async()=>{throw new Error('Kota dolu')}});
+  assert.equal(await (await getir('https://ornek.test/okuma.html','navigate')).text(),'ağdan');
+  caches.open=open;
   // Gezinme: ağ yoksa önceki önbellekteki belge de verilir.
   const belge = 'https://ornek.test/kelimeler.html';
   depo.get(onceki).set(belge, new Response('<html>eski belge</html>', { status: 200 }));

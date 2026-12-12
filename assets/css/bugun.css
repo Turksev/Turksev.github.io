@@ -1,0 +1,114 @@
+/* Bugünkü görevler ve ilerleme */
+.bugun{padding-block:28px 36px;--aralik:clamp(14px,2vw,22px)}
+.gun-karsila{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:linear-gradient(105deg,light-dark(#e7eeff,#1e305a) 32%,light-dark(#daeaff,#253e69) 74%,light-dark(#ffeed8,#514562))}
+.gun-manzara{display:block;position:absolute;width:49%;height:100%;bottom:0;right:0;z-index:-1;pointer-events:none}
+.gun-icerik{padding:clamp(25px,3.6vw,44px)}
+.gun-etiket{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:750;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
+.bugun .gun-etiket svg{width:17px;height:17px}
+.bugun h1{font-size:clamp(1.7rem,3.5vw,2.45rem);margin:9px 0 25px;letter-spacing:-.04em}
+.gun-sec,.gun-sure,.gun-yan,.gun-aralik,.gun-legend,.gun-adim,#gunRozet{display:flex;align-items:center}
+.gun-sec{flex-wrap:wrap;gap:16px}
+.gun-sure{gap:2px;background:var(--surface);padding:4px;border-radius:14px}
+.bugun button:not(.btn){font:inherit;cursor:pointer;line-height:1.3;border:none;background:none;padding:0;color:inherit}
+.gun-sure button[data-dk],.gun-aralik button[data-gun]{font-weight:650;min-height:42px;min-width:70px;border-radius:10px;color:var(--muted);font-size:.92rem}
+.gun-sure button[data-dk]:hover,.gun-aralik button[data-gun]:hover{background:var(--surface-2)}
+.gun-sure button[aria-pressed=true],.gun-aralik button[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
+#gunBasla{min-height:50px;padding-inline:22px;gap:16px;font-size:1rem}
+.gun-satir{display:grid;grid-template-columns:1.45fr 1fr;gap:var(--aralik);margin-top:var(--aralik)}
+.gun-kart{padding:clamp(16px,2.3vw,26px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.gun-yan{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.gun-kart h2{font-size:1.3rem;margin:0}
+.gun-yan>span,.gun-kart p,.gun-kart small,#gunPuan,.gun-acikla,.gun-legend,.gun-dk{font-size:.89rem;color:var(--muted)}
+#gunAdim{margin-top:7px}
+.gun-adim{gap:14px;color:var(--text);text-decoration:none;padding:15px 0;line-height:1.48}
+.gun-adim+.gun-adim{border-top:1px solid var(--border)}
+.gun-adim:last-child{padding-bottom:2px}
+.gun-adim:hover strong{color:var(--accent)}
+.gun-adim>span:nth-child(2){flex:1;min-width:0}
+.gun-adim small,.gun-adim strong{display:block}
+.gun-adim>svg{color:var(--muted)}
+.gun-simge{display:grid;place-items:center;border-radius:13px;background:var(--accent-soft);color:var(--accent);width:44px;height:44px;flex:none}
+.tamam .gun-simge,.soru .gun-simge{background:var(--ok-soft);color:var(--ok)}
+.yanlis .gun-simge,.okuma .gun-simge{background:var(--warn-soft);color:var(--warn)}
+.bugun .gun-link,.bugun button.gun-link{font-size:.9rem;color:var(--accent);font-weight:650;text-decoration:none}
+.bugun .gun-link:hover{text-decoration:underline}
+#hedefDurum{margin:15px 0}
+#hedefDurum strong{font-size:1.35rem}
+#hedefDurum b{color:var(--accent)}
+.gun-kart p{margin:4px 0}
+#odakBilgi{border-top:1px solid var(--border);padding-top:14px}
+#odakBilgi strong{display:block;margin-top:6px}
+#odakBilgi p{margin-bottom:8px}
+#hedefForm{display:grid;gap:15px}
+#hedefForm h2,#hedefForm p{margin:0}
+#hedefForm label{font-size:.95rem;display:grid;gap:4px}
+#hedefForm :is(select,input){box-sizing:border-box;width:100%;min-width:0;margin:0;padding:10px 12px;border:1px solid var(--border);color:var(--text);background:var(--surface-2);border-radius:10px;font:inherit;font-size:1rem}
+#hedefForm .gun-sec{justify-content:end}
+.gun-aralik{gap:3px}
+.gun-aralik button[data-gun]{font-size:.81rem;min-height:35px;min-width:55px}
+.gun-legend{gap:12px;flex-wrap:wrap;margin:15px 0 0;font-size:.82rem}
+.gun-legend>span::before{content:'';display:inline-block;vertical-align:middle;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--accent)}
+.gun-legend>span+span::before{background:var(--yesil)}
+#gunDetay{margin-left:auto;font-variant-numeric:tabular-nums}
+#gunGrafik{display:flex;margin:15px 0;gap:clamp(1px,.4vw,5px)}
+#gunGrafik button{display:flex;flex:1 1 0;flex-direction:column;align-items:center;min-width:0;font-size:.78rem;color:var(--muted);gap:6px}
+#gunGrafik button[aria-pressed=true]{color:var(--accent);font-weight:700}
+.gun-cubuk{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:42px;height:100px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.gun-cubuk i{background:var(--yesil)}
+.gun-cubuk b{background:var(--accent)}
+#gunGrafik button[aria-pressed=true] .gun-cubuk{box-shadow:0 0 0 2px var(--accent)}
+#gunPuan{margin:16px 0 12px}
+#gunPuan b{color:var(--text);font-size:1rem}
+#gunPuan progress{display:block;width:100%;height:10px;accent-color:var(--yesil);margin-block:9px}
+#gunRozet{gap:8px}
+#gunRozet button{display:grid;place-items:center;color:var(--muted);border-radius:50%;background:var(--surface-2);width:44px;height:44px}
+#gunRozet button.alindi{color:var(--warn);background:var(--warn-soft);box-shadow:inset 0 0 0 2px #d99730}
+#gunRozet button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+#rozetIpucu,.gun-acikla{font-size:.82rem;margin-top:10px}
+.gun-acikla summary{cursor:pointer;color:var(--accent)}
+#harita{padding-block:35px;border-top:1px solid var(--border)}
+@media(max-width:900px){
+  .gun-satir{grid-template-columns:1.2fr 1fr}
+  .gun-manzara{width:41%}
+  .gun-icerik{padding:24px}
+  .gun-sec{gap:12px}
+  .gun-sure button[data-dk]{min-width:60px}
+  #gunBasla{padding-inline:16px}
+}
+@media(max-width:760px){
+  .gun-satir{grid-template-columns:minmax(0,1fr)}
+  .bugun{padding-block:16px 24px}
+  .gun-manzara{width:46%}
+  .gun-icerik .gun-sec{flex-direction:column;align-items:start}
+  .bugun h1{margin:7px 0 18px}
+  #gunDetay{margin:0}
+  .gun-aralik button[data-gun]{min-height:44px}
+  .gun-adim{gap:9px}
+  .gun-kart h2{font-size:1.15rem}
+}
+@media(max-width:480px){
+  .gun-icerik{padding:18px}
+  .gun-manzara{width:48%}
+  .gun-kart{padding:16px}
+  .gun-simge{width:36px;height:38px}
+  .gun-adim>svg{display:none!important}
+  #gunBasla{padding-inline:14px;gap:8px;font-size:.91rem}
+  .gun-adim strong{font-size:.96rem}
+  .gun-adim small,.gun-dk,.gun-yan>span{font-size:.8rem}
+  #gunRozet{gap:6px}
+  .gun-legend{row-gap:4px}
+  .gun-legend output{width:100%}
+}
+@media(max-width:360px){
+  .gun-icerik{padding:15px}
+  .gun-manzara{width:41%}
+  .gun-simge{width:32px}
+  #gunRozet button{height:40px;width:40px}
+  .gun-yan{row-gap:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .gun-adim .gun-simge{transition:transform .22s ease}
+  .gun-adim:hover .gun-simge{transform:translateY(-2px)}
+  .gun-kart{animation:gun-gir .3s ease-out}
+  @keyframes gun-gir{from{transform:translateY(6px)}to{transform:translateY(0)}}
+}

@@ -137,13 +137,24 @@ Eşleştirme kuralı arama sayfasıyla ortaktır (`assets/js/arama-ortak.js`); p
 Panel açılışı kullanım istatistiğinde "Sözlük panelini açma" eylemi olarak sayılır.
 Tarayıcı denetimi: `pnpm test:sozluk`.
 
+## Günlük çalışma
+
+Logo ve Bugün bağlantısı aynı ekrana gider. Öğrenci 10, 20 veya 40 dakika seçer. Hedef puan, sınava kalan süre, kart takvimi ve yanlışlar önerilen sırayı belirler. Bir konudaki son farklı soruların sayısı üçe ulaşınca öneri bu veriyi kullanabilir. Soru geçmişi olmayan hesaplarda başlangıç konusu puan hedefine bağlıdır. Kartlardaki kişisel tekrar aralığı isteğe bağlıdır.
+
+Çalışma puanları kart ve soru kayıtlarından hesaplanır. Bunlar sınav puanından ayrıdır. Türkçe çözüm ve benzer soru çalışması cihazda çalışır. İsteğe bağlı ek açıklamalar tarayıcının yerel LanguageModel desteğini kullanır. Dil ve indirme gereksinimi tarayıcıya bağlıdır.
+
+Plan tercihleri, tamamlanan adımlar, okuma geçmişi, yanlış nedenleri ve uyarlama tercihi bu tarayıcıda tutulur. `yds-plan-v1`, `yds-adim-v1`, `yds-okuma-v1`, `yds-analiz-v1` ve `yds-uyarlama-v1` bulut eşitlemesi veya dışa aktarılan yedeğe dahil değildir. Veri ayarlarında bu beş kaydı ayrı temizleyebilirsin.
+
+Yeni akışı denemek için `python tools/onizle.py` ile http://127.0.0.1:8765/ adresini aç. Bu komut yalnızca site dosyalarını sunar. Başka bir bağlantı noktası için `--port` kullan. Plan ve okuma kontrolleri `node tools/test-uretim/plan-test.js` ile, tarayıcı senaryosu `node tools/browser-qa.js --plan` ile çalışır.
+
 ## Sayfalar
 
 | Dosya | İçerik |
 | --- | --- |
-| `index.html` | Açılış sayfası: hareketli görsel karşılama, **yedi kelime katmanında ne var, ne kaldı** (halka ve çubuklarla öğrenilen/çalışılan/yeni, bugün vadesi gelen tekrar, sıradaki kelimeler), bugünün destesi ve hızlı bağlantılar. Katman kartı Kelimeler sayfasını `?katman=N` ile o katman seçili açar. Marka bağlantısı buraya gelir |
+| `index.html` | **Bugün** ile günlük öneriler, süre seçimi, hedef ve çalışma geçmişi. Yedi kelime katmanının özeti sayfanın altındaki kelime haritasında. |
 | `oyunlar.html` | **Oyunlar**: Kelimeyi yaz bölümünde Türkçe anlamdan İngilizce yazım çalışılır ve ortak Leitner ilerlemesine yazılır. Ayrı Kalıp çalışması bölümünde anlam, edat ve cümle yapıları Türkçe açıklamalı sorularla çalışılır; sonuçları yalnız bu tarayıcıda tutulur. |
-| `ana-sayfa.html` | Ana sayfa (üst menüdeki **Ana sayfa** sekmesi): **YDS bölüm dağılımı tablosu** (80 sorunun hangi aralıkta hangi bölüm olduğu) ve ilerleme paneli — tekrar durumu, yanlış defteri, deneme geçmişi, kategori karnesi |
+| `ana-sayfa.html` | **Sınav karnesi** ile bölüm dağılımı, tekrar durumu, yanlış defteri, deneme geçmişi ve kategori karnesi. |
+| `okuma.html` | **Okuma merkezi** ile B1–C1 metinleri, cümle çevirileri, metin soruları ve kelimeler arasındaki ilişkiler. |
 | `durum.html` | Güncel kelime/öbek kutuları: tür filtresine göre sayılar ve yüzdeler; katalog dışı eski kayıtlar silinmeden ayrı filtrede korunur |
 | `istatistik.html` | **Çalışma hızın ve ritmin**: 7/30/90 günlük dönem kıyası, günlük grafik ve veri tablosu, 26 haftalık takvim, haftalık tempo, kutu birikimi ve varsayımsal ilk tur planı. Ayıklama hız hesabına katılmaz |
 | `kelimeler.html` | 9.379 kelime ve yapı, 7 katman + **aralıklı tekrar (Leitner)**: bugünün destesi, kart modu, ipucu, sesli okuma. Katman düğmesinin üzerine gelince o katmanın **puan aralığı** çıkar |
@@ -1049,32 +1060,14 @@ geldiğidir: `cümle`, `isim`, `zarf`, `eş`, `ikili`. `dz` ise `çekirdek` ya d
 kopyala, yeni bir `id` ver, içindekiler listesine (`nav.toc`) bir satır ekle ve
 `assets/js/ara.js` içindeki `KONULAR` dizinine kaydını gir.
 
-**Üst menü** on öğe taşır: Ana sayfa, Kelimeler, İstatistik, *Gramer* grubu,
-Aileler, Öbekler, Cümleler, *Sorular* grubu, Ara ve en sonda *Oyunlar*.
-Durumum sayfasına İstatistik → Öğrenme birikimi içindeki
-“Kutulardaki kelime ve öbekleri gör” bağlantısından ulaşılır.
-İki açılır grup vardır: *Gramer* (Konular, Hızlı Gramer, Bağlaçlar) ve
-*Sorular* (Alıştırma, Deneme). Her ikisi de `<details class="nav-grup">` ile kurulur, bu
-yüzden JS kapalıyken de tıklanınca açılır; `assets/js/main.js` yalnızca “aynı anda tek
-panel açık kalsın” ve “dışarı tıklayınca / Esc ile kapan” davranışını ekler. Açık sayfa
-bir grubun içindeyse grup başlığı `.nav-grup.etkin` ile vurgulanır. Menü blokları, menüsü
-olan 18 kök sayfada birebir aynıdır (`404.html` menüsüzdür); birini değiştirirken hepsini
-değiştir. Konu sayfalarının (`konu/*.html`) altı bağlantılı kısa menüsü de Ana sayfa ile
-başlar, ikinci sırada Kelimeler bulunur ve Oyunlar ile biter;
-`tools/seo-uret.js` şablonundan üretilir.
-
-Üst barda sıkı ölçüler (2 px aralık, `.86rem` yazı) kullanılır;
-bu ölçüler her genişlikte geçerlidir. 1060 px'ten dar ekranda menü düğmesine geçilir;
-sözlük paneli yanda açıkken sayfa daraldığı için bu sınır 1414 px'tir. İki kırılma noktası
-da `assets/css/style.css` içindedir (`max-width: 1059px` ve `html.sozluk-yan` için
-`max-width: 1413px`); menüye öğe ekler ya da etiket uzatırsan ikisini birlikte yeniden ölç.
+**Üst menüdeki Bugün** ve marka bağlantısı tüm sayfalarda Bugün ekranına gider. Kütüphane, Sorular ve Gelişim grupları `<details>` kullanır. Menü kaynağı `tools/gezinme.js` dosyasıdır. Kök sayfalara `tools/site-sablon-uret.js`, konu sayfalarına `tools/seo-uret.js` yazar. Dar ekranlarda menü düğmesine ek olarak sık kullanılan beş sayfaya alt çubuktan ulaşılır.
 
 **Yeni sayfa** eklersen elle yapılacaklar şunlardır; gerisini üretim zinciri tamamlar:
 
 - Sayfayı düz `assets/...` ve `data/...` yollarıyla, özniteliksiz `<head>` etiketiyle yaz.
   Kullanım betiklerini, alt bilgi bağlantılarını, `referrer`/CSP meta etiketlerini ve
   sürümlü (`/releases/<özet>/`) yolları elle ekleme.
-- Menü satırını menüsü olan bütün kök sayfalara ekle.
+- Menüde görünecekse bağlantısını `tools/gezinme.js` içinde tanımla.
 - `assets/js/kullanim-hesap.js` içindeki sayfa kataloğuna kimliğini yaz; yoksa ziyaretler
   "Bulunamayan sayfa" sayılır ve `tools/test-uretim/kullanim-yol-test.js` kırılır. Sayfanın
   kendi eylemi varsa aynı dosyadaki eylem kataloğuna da ekle.
@@ -1139,7 +1132,7 @@ Sistemde `unzip` bulunmalı (Git Bash ile birlikte gelir).
 `index.html` dosyasına çift tıklamak yeterli. Service worker'ı da denemek istersen:
 
 ```bash
-python -m http.server 8000    # sonra http://localhost:8000
+python tools/onizle.py --port 8000    # sonra http://localhost:8000
 ```
 
 ## Yayınlama

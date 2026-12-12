@@ -9,6 +9,10 @@ const n = c.window.SAYILAR, tr = x => Number(x).toLocaleString('tr-TR');
 const links = '<nav class="footer-links" aria-label="Site ve veri bilgileri"><a href="yontem.html">Yöntem ve kaynaklar</a><a href="ayarlar.html">Gizlilik ve veri ayarları</a><a href="https://github.com/Turksev/Turksev.github.io/issues/new">Hata bildir</a></nav>';
 for (const file of fs.readdirSync(root).filter(x=>x.endsWith('.html'))) {
   const p = path.join(root,file); let s = fs.readFileSync(p,'utf8');
+  s = s.replace(/<nav class="site-nav"[^>]*>[\s\S]*?<\/nav>/,require('./gezinme')());
+  s = s.replace(/\b\d+ ünite(?=li|de|<)/g,n.konu+' ünite');
+  s = s.replace(/<link rel="stylesheet" href="[^"]*assets\/css\/tasarim\.css">\s*/g, '');
+  s = s.replace(/<script src="[^"]*assets\/js\/(?:plan|ogretmen)\.js"><\/script>\s*/g,'');
   // Kalıpların gösterildiği her yüz aynı içerik önceliklerini kullanır.
   s = s.replace(/<script\b[^>]*src="[^"]*(?:data\/kalip-sunum|assets\/js\/kalip-sunum)\.js"[^>]*><\/script>\s*/g, '');
   if (/assets\/js\/(?:sozluk|oyunlar|ara|favoriler)\.js/.test(s)) {
@@ -65,6 +69,11 @@ for (const file of fs.readdirSync(root).filter(x=>x.endsWith('.html'))) {
     s=s.replace(/(id="toplamUye">)[\d.]+/,'$1'+tr(n.aileUye));
     s=s.replace(/öğrenmek hem daha hızlıdır hem de <b>YDS'nin kelime türetme sorusunu<\/b> doğrudan hedefler:/,
       'öğrenmek, <b>kelime sorularında doğru sözcük türünü seçmene</b> yardımcı olur:');
+  }
+  if(file!=='404.html'){
+    const scripts=['plan'].concat(['quiz.html','deneme.html','okuma.html'].includes(file)?['ogretmen']:[]);
+    s=s.replace('</head>', '<link rel="stylesheet" href="assets/css/tasarim.css">\n'+
+      scripts.map(name=>'<script src="assets/js/'+name+'.js"></script>').join('\n')+'\n</head>');
   }
   if (s !== fs.readFileSync(p,'utf8')) fs.writeFileSync(p,s);
 }

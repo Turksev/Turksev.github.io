@@ -68,6 +68,8 @@
         imza: s.oturumImzasi,
         duzen: s.hamDizinler.slice(),
         cevap: s.cevap,
+        // Önceki v1 oturumlarında ölçüm yoktu. Soru ve cevap içeriği saklanmaz.
+        sureMs: tamSayi(s.sureMs, 0, bilgi.bitis - bilgi.baslangic) ? s.sureMs : 0,
         isaret: !!s.isaret
       });
     }
@@ -78,6 +80,7 @@
       baslangic: bilgi.baslangic,
       bitis: bilgi.bitis,
       tur: bilgi.tur,
+      tempo: bilgi.tempo !== false,
       form: bilgi.tur === 'tam' ? bilgi.form : '',
       sira: bilgi.sira,
       sorular: sorular
@@ -124,7 +127,7 @@
       }
     }
 
-    var gorulen = Object.create(null), test = [];
+    var gorulen = Object.create(null), test = [], olculen = 0;
     for (var i = 0; i < adet; i++) {
       var kayit = paket.sorular[i], hamSoru = kayit && soruHaritasi[kayit.id];
       if (!kayit || !hamSoru || gorulen[kayit.id] || !Array.isArray(hamSoru.se) ||
@@ -142,6 +145,8 @@
           temizle(); return null;
         }
       }
+      var sureMs = tamSayi(kayit.sureMs, 0, sure) ? kayit.sureMs : 0;
+      olculen += sureMs;
       test.push({
         id: hamSoru.id,
         kat: hamSoru.kat,
@@ -155,15 +160,21 @@
         oturumImzasi: kayit.imza,
         dogruIndex: kayit.duzen.indexOf(hamSoru.d),
         cevap: kayit.cevap,
+        sureMs: sureMs,
         isaret: kayit.isaret
       });
     }
 
+    // Hatalı bir ölçüm, kullanıcının doğrulanmış cevaplarını geçersiz kılmaz.
+    if (olculen > Math.min(sure, Date.now() - paket.baslangic)) {
+      test.forEach(function (s) { s.sureMs = 0; });
+    }
     return {
       test: test,
       sira: paket.sira,
       aktifForm: paket.form,
       aktifTur: paket.tur,
+      tempo: paket.tempo !== false,
       baslangic: paket.baslangic,
       bitis: paket.bitis,
       kalanSaniye: Math.max(0, Math.ceil((paket.bitis - Date.now()) / 1000))

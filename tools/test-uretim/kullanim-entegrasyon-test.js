@@ -144,7 +144,7 @@ async function main() {
   }, writeFileSync: (file, data) => files.set(key(file), data)};
   const generate = () => vm.runInNewContext(read('tools/site-sablon-uret.js'), {
     __dirname: path.join(virtualRoot, 'tools'), console: {log: noop},
-    require: name => name === 'node:fs' ? fakeFs : require(name)
+    require: name => name === 'node:fs' ? fakeFs : name === './gezinme' ? require('../gezinme') : require(name)
   });
   generate(); const once = files.get('fixture.html'); generate();
   assert.equal(files.get('fixture.html'), once, 'root template generation is idempotent');

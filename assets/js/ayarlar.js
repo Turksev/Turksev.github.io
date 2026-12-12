@@ -700,7 +700,7 @@
     var api = esitApi();
     var s = api && api.oturumDurumu ? api.oturumDurumu() : {};
     if (s && s.bagli) ek = '\n\nBulut eşitleme bağlı: sıfırlama diğer cihazlara da yansıyabilir.';
-    if (!window.confirm(resetOzeti(EsitDepo.paket()) + '\n\nBu tarayıcıdaki kalıp çalışma sonuçları ve açık kalıp turu da silinecek; bunlar yedeğe dahil değildir.' +
+    if (!window.confirm(resetOzeti(EsitDepo.paket()) + '\n\nPlan, okuma, hata nedenleri, uyarlama tercihi, bu tarayıcıdaki kalıp çalışma sonuçları ve açık kalıp turu da silinecek; bunlar yedeğe dahil değildir.' +
       '\n\nÖnce ilerleme için yerel yedek oluşturulacak; bu yedek geri alınana veya yenisiyle değiştirilene kadar saklanacak.' + ek + '\n\nDevam edilsin mi?')) return false;
     return window.confirm('SON ONAY\n\nYukarıdaki ilerleme alanları, kart çalışma geçmişi, yerel kullanım kayıtları ve kalıp çalışma kayıtları silinecek. Dört çalışma tercihin ve favorilerin korunacak. Kullanım ve kalıp kayıtları yedekten geri gelmeyecek. Devam edilsin mi?');
   }
@@ -769,13 +769,14 @@
   $('yerelSil').addEventListener('click', function () {
     if (!resetOnayi()) return;
     if (!Il.hepsiniSifirla()) { Y.depolamaUyarisi(); return; }
+    var planSilindi = !Y.Plan || Y.Plan.temizle();
     var kullanimSilindi = kullanimSil();
     var kalipSilindi = !!(Y.KalipCalismaKayit && Y.KalipCalismaKayit.sifirla());
     ozetCiz();
     if (geriAlCiz) geriAlCiz();
     durum('Yerel ilerleme alanları ve kart çalışma geçmişi sıfırlandı; dört çalışma tercihi korundu. İlerleme yedeği geri alınana veya yeni bir yedekle değiştirilene kadar kullanılabilir. ' +
       (kullanimSilindi ? 'Kullanım kayıtları da silindi; bu kayıtlar geri alınamaz.' : 'Kullanım kayıtları silinemedi. Ayrı kullanım silme düğmesiyle yeniden deneyebilirsin.') +
-      (kalipSilindi ? ' Kalıp çalışma kayıtları da sıfırlandı.' : ' Kalıp kayıtları silinemedi; Oyunlar içindeki sıfırlama düğmesiyle yeniden deneyebilirsin.'), kullanimSilindi && kalipSilindi ? 'ok' : 'err');
+      (kalipSilindi ? ' Kalıp çalışma kayıtları da sıfırlandı.' : ' Kalıp kayıtları silinemedi; Oyunlar içindeki sıfırlama düğmesiyle yeniden deneyebilirsin.') + (planSilindi ? '' : ' Plan verileri silinemedi.'), planSilindi && kullanimSilindi && kalipSilindi ? 'ok' : 'err');
   });
 
   $('kullanimSil').addEventListener('click', function () {

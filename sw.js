@@ -13,14 +13,14 @@
    dosya listesini ve içerik özetine bağlı worker sürümünü birlikte üretir.
    ============================================================ */
 
-var SURUM = 'yds-v273';
+var SURUM = 'yds-v277';
 /* İçerik özeti — tools/sw-surum.py üretir, elle değiştirme. Yayımlanan
    HTML/JS/CSS/veri dosyaları değişince özet değişir ve betik SURUM'u
    artırır. tools/test-uretim/sw-surum-test.js aynı özeti hesaplayıp
    karşılaştırır: dosya değişip sürüm artmamışsa CI kırmızıya döner.
    (5 Eylül 2026: altı yayın boyunca sürüm v173'te kaldı; kullanıcı yeni
    HTML + eski JS gördü.) */
-var ICERIK_OZETI = 'd045b602';
+var ICERIK_OZETI = '1b1345b4';
 var ONBELLEK = SURUM;
 
 /* Kurulumda indirilenler: sayfalar, kod ve küçük veri dosyaları.
@@ -29,16 +29,29 @@ var ONBELLEK = SURUM;
    fetch sırasında önbelleğe alınır. Hepsini peşin indirmek, tek
    katman çalışan birine 2,4 MB yüklemek olurdu. */
 var TEMEL_DOSYALAR = [
-  './releases/7bfd910b148e/assets/js/kelime-bicimleri.js',
-  './releases/7bfd910b148e/data/kelime-bicimleri.js',
-  './releases/7bfd910b148e/assets/css/kalip-calisma.css',
-  './releases/7bfd910b148e/assets/js/oyun-secici.js',
-  './releases/7bfd910b148e/assets/js/kalip-calisma-hesap.js',
-  './releases/7bfd910b148e/assets/js/kalip-calisma-kayit.js',
-  './releases/7bfd910b148e/assets/js/kalip-calisma.js',
-  './releases/7bfd910b148e/data/kalip-calisma.js',
-  './releases/7bfd910b148e/data/kalip-sunum.js',
-  './releases/7bfd910b148e/assets/js/kalip-sunum.js',
+  './okuma.html',
+  './releases/4640522d8aac/assets/css/tasarim.css',
+  './releases/4640522d8aac/assets/css/bugun.css',
+  './releases/4640522d8aac/assets/css/analiz.css',
+  './releases/4640522d8aac/assets/css/okuma.css',
+  './releases/4640522d8aac/assets/css/uyarlama.css',
+  './releases/4640522d8aac/assets/js/plan.js',
+  './releases/4640522d8aac/assets/js/bugun.js',
+  './releases/4640522d8aac/assets/js/analiz.js',
+  './releases/4640522d8aac/assets/js/okuma.js',
+  './releases/4640522d8aac/assets/js/uyarlama.js',
+  './releases/4640522d8aac/assets/js/ogretmen.js',
+  './releases/4640522d8aac/data/okuma.js',
+  './releases/4640522d8aac/assets/js/kelime-bicimleri.js',
+  './releases/4640522d8aac/data/kelime-bicimleri.js',
+  './releases/4640522d8aac/assets/css/kalip-calisma.css',
+  './releases/4640522d8aac/assets/js/oyun-secici.js',
+  './releases/4640522d8aac/assets/js/kalip-calisma-hesap.js',
+  './releases/4640522d8aac/assets/js/kalip-calisma-kayit.js',
+  './releases/4640522d8aac/assets/js/kalip-calisma.js',
+  './releases/4640522d8aac/data/kalip-calisma.js',
+  './releases/4640522d8aac/data/kalip-sunum.js',
+  './releases/4640522d8aac/assets/js/kalip-sunum.js',
   './',
   './index.html',
   './ana-sayfa.html',
@@ -46,9 +59,9 @@ var TEMEL_DOSYALAR = [
   './konular.html',
   './kelimeler.html',
   './favoriler.html',
-  './releases/7bfd910b148e/assets/css/favoriler.css',
-  './releases/7bfd910b148e/assets/js/favoriler-kayit.js',
-  './releases/7bfd910b148e/assets/js/favoriler.js',
+  './releases/4640522d8aac/assets/css/favoriler.css',
+  './releases/4640522d8aac/assets/js/favoriler-kayit.js',
+  './releases/4640522d8aac/assets/js/favoriler.js',
   './aileler.html',
   './obekler.html',
   './quiz.html',
@@ -61,64 +74,64 @@ var TEMEL_DOSYALAR = [
   './cumleler.html',
   './istatistik.html',
   './oyunlar.html',
-  './releases/7bfd910b148e/assets/css/style.css',
-  './releases/7bfd910b148e/assets/css/istatistik.css',
-  './releases/7bfd910b148e/assets/css/acilis.css',
-  './releases/7bfd910b148e/assets/css/oyunlar.css',
-  './releases/7bfd910b148e/assets/js/main.js',
-  './releases/7bfd910b148e/assets/js/kullanim-hesap.js',
-  './releases/7bfd910b148e/assets/js/kullanim.js',
-  './releases/7bfd910b148e/assets/js/arama-ortak.js',
-  './releases/7bfd910b148e/assets/js/sozluk.js',
-  './releases/7bfd910b148e/assets/js/acilis.js',
-  './releases/7bfd910b148e/data/kelime-aliaslari.js',
-  './releases/7bfd910b148e/data/kaynak-manifest.json',
-  './releases/7bfd910b148e/data/kelime-provenans.json',
-  './releases/7bfd910b148e/assets/js/esitleme-ayar.js',
-  './releases/7bfd910b148e/assets/js/esitleme-veri.js',
-  './releases/7bfd910b148e/assets/js/esitleme-depo.js',
-  './releases/7bfd910b148e/assets/js/esitleme-v2.js',
-  './releases/7bfd910b148e/assets/js/cekim.js',
-  './releases/7bfd910b148e/assets/js/gunun-testi.js',
-  './releases/7bfd910b148e/assets/js/ilerleme.js',
-  './releases/7bfd910b148e/assets/js/veri.js',
-  './releases/7bfd910b148e/assets/js/durum.js',
-  './releases/7bfd910b148e/assets/js/istatistik.js',
-  './releases/7bfd910b148e/assets/js/istatistik-hesap.js',
-  './releases/7bfd910b148e/assets/js/konular.js',
-  './releases/7bfd910b148e/assets/js/kelimeler.js',
-  './releases/7bfd910b148e/assets/js/oyun-hesap.js',
-  './releases/7bfd910b148e/assets/js/oyunlar.js',
-  './releases/7bfd910b148e/assets/js/aileler.js',
-  './releases/7bfd910b148e/assets/js/obekler.js',
-  './releases/7bfd910b148e/assets/js/quiz.js',
-  './releases/7bfd910b148e/assets/js/deneme-oturum.js',
-  './releases/7bfd910b148e/assets/js/deneme.js',
-  './releases/7bfd910b148e/assets/js/soru-konu.js',
-  './releases/7bfd910b148e/assets/js/baglaclar.js',
-  './releases/7bfd910b148e/assets/js/ara.js',
-  './releases/7bfd910b148e/assets/js/ayarlar.js',
-  './releases/7bfd910b148e/assets/js/cumleler.js',
-  './releases/7bfd910b148e/assets/js/kelime-bilgi.js',
-  './releases/7bfd910b148e/data/kelime-dizin.js',
-  './releases/7bfd910b148e/data/aileler.js',
-  './releases/7bfd910b148e/data/konular.js',
-  './releases/7bfd910b148e/data/konu-metinleri.js',
-  './releases/7bfd910b148e/data/konu-metinleri-t-ek.js',
-  './releases/7bfd910b148e/data/konu-metinleri-e1-ek.js',
-  './releases/7bfd910b148e/data/konu-metinleri-e2-ek.js',
-  './releases/7bfd910b148e/data/konu-metinleri-e3-ek.js',
-  './releases/7bfd910b148e/data/olumsuzlar.js',
-  './releases/7bfd910b148e/data/sayilar.js',
-  './releases/7bfd910b148e/data/katman-uyelik.js',
-  './releases/7bfd910b148e/data/yds-dagilim.js',
-  './releases/7bfd910b148e/data/sorular.js',
-  './releases/7bfd910b148e/data/sorular-ek.js',
-  './releases/7bfd910b148e/data/deneme-formlari.js',
-  './releases/7bfd910b148e/data/baglaclar.js',
+  './releases/4640522d8aac/assets/css/style.css',
+  './releases/4640522d8aac/assets/css/istatistik.css',
+  './releases/4640522d8aac/assets/css/acilis.css',
+  './releases/4640522d8aac/assets/css/oyunlar.css',
+  './releases/4640522d8aac/assets/js/main.js',
+  './releases/4640522d8aac/assets/js/kullanim-hesap.js',
+  './releases/4640522d8aac/assets/js/kullanim.js',
+  './releases/4640522d8aac/assets/js/arama-ortak.js',
+  './releases/4640522d8aac/assets/js/sozluk.js',
+  './releases/4640522d8aac/assets/js/acilis.js',
+  './releases/4640522d8aac/data/kelime-aliaslari.js',
+  './releases/4640522d8aac/data/kaynak-manifest.json',
+  './releases/4640522d8aac/data/kelime-provenans.json',
+  './releases/4640522d8aac/assets/js/esitleme-ayar.js',
+  './releases/4640522d8aac/assets/js/esitleme-veri.js',
+  './releases/4640522d8aac/assets/js/esitleme-depo.js',
+  './releases/4640522d8aac/assets/js/esitleme-v2.js',
+  './releases/4640522d8aac/assets/js/cekim.js',
+  './releases/4640522d8aac/assets/js/gunun-testi.js',
+  './releases/4640522d8aac/assets/js/ilerleme.js',
+  './releases/4640522d8aac/assets/js/veri.js',
+  './releases/4640522d8aac/assets/js/durum.js',
+  './releases/4640522d8aac/assets/js/istatistik.js',
+  './releases/4640522d8aac/assets/js/istatistik-hesap.js',
+  './releases/4640522d8aac/assets/js/konular.js',
+  './releases/4640522d8aac/assets/js/kelimeler.js',
+  './releases/4640522d8aac/assets/js/oyun-hesap.js',
+  './releases/4640522d8aac/assets/js/oyunlar.js',
+  './releases/4640522d8aac/assets/js/aileler.js',
+  './releases/4640522d8aac/assets/js/obekler.js',
+  './releases/4640522d8aac/assets/js/quiz.js',
+  './releases/4640522d8aac/assets/js/deneme-oturum.js',
+  './releases/4640522d8aac/assets/js/deneme.js',
+  './releases/4640522d8aac/assets/js/soru-konu.js',
+  './releases/4640522d8aac/assets/js/baglaclar.js',
+  './releases/4640522d8aac/assets/js/ara.js',
+  './releases/4640522d8aac/assets/js/ayarlar.js',
+  './releases/4640522d8aac/assets/js/cumleler.js',
+  './releases/4640522d8aac/assets/js/kelime-bilgi.js',
+  './releases/4640522d8aac/data/kelime-dizin.js',
+  './releases/4640522d8aac/data/aileler.js',
+  './releases/4640522d8aac/data/konular.js',
+  './releases/4640522d8aac/data/konu-metinleri.js',
+  './releases/4640522d8aac/data/konu-metinleri-t-ek.js',
+  './releases/4640522d8aac/data/konu-metinleri-e1-ek.js',
+  './releases/4640522d8aac/data/konu-metinleri-e2-ek.js',
+  './releases/4640522d8aac/data/konu-metinleri-e3-ek.js',
+  './releases/4640522d8aac/data/olumsuzlar.js',
+  './releases/4640522d8aac/data/sayilar.js',
+  './releases/4640522d8aac/data/katman-uyelik.js',
+  './releases/4640522d8aac/data/yds-dagilim.js',
+  './releases/4640522d8aac/data/sorular.js',
+  './releases/4640522d8aac/data/sorular-ek.js',
+  './releases/4640522d8aac/data/deneme-formlari.js',
+  './releases/4640522d8aac/data/baglaclar.js',
   './manifest.webmanifest',
-  './releases/7bfd910b148e/assets/img/icon-192.png',
-  './releases/7bfd910b148e/assets/img/icon-512.png'
+  './releases/4640522d8aac/assets/img/icon-192.png',
+  './releases/4640522d8aac/assets/img/icon-512.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -161,7 +174,7 @@ self.addEventListener('fetch', function (e) {
     if (!yanit || !yanit.ok || yanit.type !== 'basic') return Promise.resolve(yanit);
     return caches.open(ONBELLEK).then(function (c) {
       return c.put(anahtar, yanit.clone()).then(function () { return yanit; });
-    });
+    }).catch(function () { return yanit; }); // Kota dolsa da başarılı ağ yanıtını koru.
   }
   function onbellektenBul() {
     // Önce bu sürümün önbelleği; bulunamazsa açık kalmış eski bir sekme için
@@ -186,7 +199,7 @@ self.addEventListener('fetch', function (e) {
     // Each HTML document refers only to immutable release paths. Network-first
     // navigation can therefore never pair fresh HTML with an older JS URL.
     sonuc = fetch(istek).then(kaydet).catch(function () {
-      return onbellektenBul().then(function (cached) {
+      return onbellektenBul().catch(function () { return undefined; }).then(function (cached) {
         if (cached) return cached;
         return new Response('Bu sayfa çevrimdışı kullanım için henüz indirilmedi. İnternet bağlantın geldiğinde yeniden aç.', {
           status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
@@ -197,7 +210,7 @@ self.addEventListener('fetch', function (e) {
     // Never replace the bytes at an already-cached release URL. A release
     // update changes the PATH, not only ?v=, including all dynamically loaded
     // word layers, examples and test data. Misses are cached in this version.
-    sonuc = onbellektenBul().then(function (cached) {
+    sonuc = onbellektenBul().catch(function () { return undefined; }).then(function (cached) {
       return cached || fetch(istek).then(kaydet);
     });
   }
