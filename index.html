@@ -3,6 +3,13 @@
 <head>
 <script data-yds-release>window.YDS_SURUM="4640522d8aac";window.YDS_VARLIK_KOKU="/releases/4640522d8aac/";</script>
 <meta charset="utf-8">
+<script>
+// The domain opens the shared chooser. YDS links keep using /index.html.
+if (location.pathname === '/') {
+  document.documentElement.hidden = true;
+  location.replace('/sinav/' + location.search + (location.hash || '#ana-sayfa'));
+}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YDS Hazırlık — Kelime, Gramer ve Deneme Soruları</title>
 <meta name="description" content="YDS'ye hazırlananlar için ücretsiz kelime listesi, konu anlatımlı gramer notları ve çözümlü deneme soruları. Günlük planın, sınav hedefin ve kelime haritan.">

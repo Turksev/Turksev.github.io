@@ -38,7 +38,14 @@ async function main() {
       try {
         const tab=await offline.newPage();
         tab.setDefaultTimeout(15000);
-        await tab.goto(local+'/');
+        // The chooser belongs to the separate /sinav/ deployment.
+        await tab.route(local+'/sinav/',route=>route.fulfill({
+          contentType:'text/html',body:'<a href="/index.html">YDS</a>'
+        }));
+        await tab.goto(local+'/',{waitUntil:'commit'});
+        await tab.waitForURL(local+'/sinav/#ana-sayfa');
+        await tab.getByRole('link',{name:'YDS',exact:true}).click();
+        await tab.waitForURL(local+'/index.html');
         await tab.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
         await offline.setOffline(true);
         for (const [route,selector] of [
